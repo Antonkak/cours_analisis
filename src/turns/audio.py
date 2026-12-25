@@ -60,7 +60,9 @@ def read_track(row, speaker):
 
 
 def frame_db(x, sr):
-    n = int(sr * HOP_S)
+    n = round(sr * HOP_S)
+    if n != sr * HOP_S:
+        raise ValueError(f"в {HOP_S} с не помещается целое число отсчётов при {sr} Гц: время кадров будет сбиваться")
     frames = x[: len(x) // n * n].reshape(-1, n)
     return 10 * np.log10(np.mean(frames ** 2, axis=1) + 1e-12)
 

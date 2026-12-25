@@ -7,6 +7,7 @@
 import numpy as np
 from piper import PiperVoice, SynthesisConfig
 from scipy.fft import irfft, next_fast_len, rfft
+from scipy.signal import resample_poly
 
 from src.turns import audio, dataset, gold
 
@@ -56,8 +57,11 @@ def say(text, config, rng):
         else:
             parts.append(piece.strip())
     parts = [p if p[-1] in ".,?!" else p + "," for p in parts]
-    sr = voice.config.sample_rate
-    return [trim(np.concatenate([c.audio_float_array for c in voice.synthesize(p, config)]), sr) for p in parts]
+    out = []
+    for part in parts:
+        x = np.concatenate([c.audio_float_array for c in voice.synthesize(part, config)])
+        out.append(trim(resample_poly(x, dataset.SR, voice.config.sample_rate).astype(np.float32), dataset.SR))
+    return out
 
 
 def noise(n, rng):
@@ -73,7 +77,7 @@ def make_conversation(job):
     global voice
     dialog, take, speakers, pauses, floors, seed = job
     voice = voice or PiperVoice.load(PIPER_DIR / VOICE_FILE)
-    sr = voice.config.sample_rate
+    sr = dataset.SR
     rng = np.random.default_rng(seed)
     configs = [SynthesisConfig(speaker_id=int(s), length_scale=rng.uniform(0.85, 1.15)) for s in speakers]
     now, placed = 1.0, []

@@ -37,6 +37,7 @@ notebooks/
   turnbench_dataset.ipynb       единый набор точек для обучения: TurnBench и собранные разговоры
   turnbench_synthetic.ipynb     создание синтетических разговоров
   turnbench_synthetic_quality.ipynb  проверка качества синтетики
+  turnbench_training.ipynb      обучение на разных вариантах данных
 src/
   common/                       общие метрики, замеры ресурсов и стиль графиков
   spml/eda.py                   разведочный анализ SPML
@@ -44,6 +45,7 @@ src/
   turns/audio.py                чтение аудио TurnBench и признаки дорожек
   turns/dataset.py              точки для обучения из дорожек и разметки
   turns/synthetic.py            озвучка синтетических разговоров
+  turns/training.py             сети, варианты данных и обучение
 results/                        сводки и графики анализа
 ```
 
@@ -54,7 +56,7 @@ results/                        сводки и графики анализа
 - pandas, scikit-learn, matplotlib, psutil — анализ данных, метрики, графики, замеры ресурсов
 - pyarrow, soundfile, huggingface_hub — чтение и скачивание датасетов
 - piper-tts — озвучка синтетики
-- torch, transformers — проверка качества синтетики
+- torch, transformers — обучение и проверка качества синтетики
 - Jupyter — ноутбуки с анализом
 - Label Studio 1.23 — разметка
 
@@ -72,6 +74,8 @@ pip install -r requirements.txt
 3. Выполнить `notebooks/turnbench_dataset.ipynb`. Набор точек появится в `data/processed/turns/`.
 4. Выполнить `notebooks/turnbench_synthetic.ipynb` (озвучка синтетики, около 12 минут) и
    `notebooks/turnbench_synthetic_quality.ipynb` (проверка её качества).
+5. Выполнить `notebooks/turnbench_training.ipynb`. Нужна видеокарта NVIDIA и PyTorch с её поддержкой, его ставить
+   до остальных библиотек: `pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132`.
 
 ## Как создать проект разметки промптов с нуля
 
