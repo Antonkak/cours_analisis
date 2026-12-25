@@ -18,7 +18,6 @@ docs/
   enrichment.md         ручное обогащение SPML: источники, квоты, правила отбора
   enrichment_audio.md   ручное обогащение TurnBench: постановка, выбор источника, сбор, разметка
   eda_spml_results.md   результаты разведочного анализа SPML
-  eda_turnbench_results.md  результаты разведочного анализа TurnBench
   codebook_spml.md      правила разметки собранных промптов
   codebook_eot.md       правила разметки реплик
 data/
@@ -29,17 +28,19 @@ data/
                         и итоговые метки после разбора расхождений (*_labels.csv)
 scripts/
   download_audio.py             скачивание аудио собранных разговоров по описи
-  download_turnbench.py         скачивание TurnBench
   make_turn_tasks.py            задачи-разговоры с предразметкой отрезков речи для Label Studio
   setup_labelstudio_spml.py     проект разметки промптов в Label Studio
   import_labelstudio.py         оба проекта с готовой разметкой в свой Label Studio
   annotation_agreement.py       согласие аннотаторов (процент совпадений, каппа Коэна) и время разметки
+notebooks/
+  turnbench_eda.ipynb           разведочный анализ TurnBench
+  turnbench_dataset.ipynb       единый набор точек для обучения: TurnBench и собранные разговоры
 src/
   common/                       общие метрики, замеры ресурсов и стиль графиков
   spml/eda.py                   разведочный анализ SPML
   turns/gold.py                 эталон TurnBench: концы реплик и паузы по разметке трёх аннотаторов
   turns/audio.py                чтение аудио TurnBench и признаки дорожек
-  turns/eda.py                  разведочный анализ TurnBench
+  turns/dataset.py              точки для обучения из дорожек и разметки
 results/                        сводки и графики анализа
 ```
 
@@ -49,21 +50,21 @@ results/                        сводки и графики анализа
 - numpy, scipy — чтение, нарезка и передискретизация аудио
 - pandas, scikit-learn, matplotlib, psutil — анализ данных, метрики, графики, замеры ресурсов
 - pyarrow, soundfile, huggingface_hub — чтение и скачивание датасетов
+- Jupyter — ноутбуки с анализом
 - Label Studio 1.23 — разметка
 
 ```
 pip install -r requirements.txt
 ```
 
-## Как повторить анализ TurnBench
+## Как повторить анализ TurnBench и собрать набор точек
 
 Датасет открывается после принятия условий на его странице и входа в Hugging Face (`hf auth login`).
-Скачивание — 4,2 ГБ в `data/raw/turnbench/`, это не хранится в git.
 
-```
-python scripts/download_turnbench.py
-python src/turns/eda.py
-```
+1. Открыть `notebooks/turnbench_eda.ipynb` и выполнить все ячейки. При первом запуске ноутбук скачает
+   TurnBench (4,2 ГБ) в `data/raw/turnbench/`, в git он не хранится.
+2. Скачать аудио собранных разговоров: `python scripts/download_audio.py`.
+3. Выполнить `notebooks/turnbench_dataset.ipynb`. Набор точек появится в `data/processed/turns/`.
 
 ## Как открыть и поправить разметку
 

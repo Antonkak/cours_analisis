@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 import soundfile as sf
+from scipy.ndimage import uniform_filter1d
 from scipy.signal import resample_poly, welch
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -22,12 +23,14 @@ PITCH_WIN_S = 0.04
 F0_RANGE = (60.0, 400.0)
 VOICED_MIN = 0.45  # минимальный пик автокорреляции, с которого кадр считаем голосом
 MIN_PAUSE_S = 0.2
+SMOOTH_FRAMES = 5  # сглаживание уровня: без него громкий фон принимается за речь
+SPEECH_RANGE_DB = 24  # что тише громкой речи дорожки на столько, считаем паузой (вдохи, хвосты слов)
 
 
 def parquet_files():
     files = sorted(RAW_DIR.glob("dev-*.parquet"))
     if not files:
-        raise SystemExit(f"нет файлов TurnBench в {RAW_DIR}: сначала scripts/download_turnbench.py")
+        raise SystemExit(f"нет файлов TurnBench в {RAW_DIR}: датасет скачивает notebooks/turnbench_eda.ipynb")
     return files
 
 
@@ -130,8 +133,9 @@ def cached_features(row, speaker, turns, points):
 
 def speech_mask(db):
     """Речь по уровню сигнала: порог между шумовым фоном и громкой речью дорожки, короткие провалы закрыты."""
+    db = 10 * np.log10(uniform_filter1d(10.0 ** (db.astype(np.float64) / 10), SMOOTH_FRAMES) + 1e-12)
     floor, loud = np.percentile(db, 10), np.percentile(db, 95)
-    mask = db > max(floor + 0.35 * (loud - floor), loud - 40)
+    mask = db > max(floor + 0.35 * (loud - floor), loud - SPEECH_RANGE_DB)
     return close_gaps(mask, int(round(MIN_PAUSE_S / HOP_S)))
 
 
@@ -143,3 +147,10 @@ def close_gaps(mask, min_gap):
         if start - end < min_gap:
             out[end:start] = True
     return out
+
+
+def pauses(mask):
+    """Все паузы дорожки: [(конец речи, начало следующей речи)] в секундах. Последняя тянется до конца записи."""
+    edges = np.flatnonzero(np.diff(np.r_[False, mask, False].astype(np.int8)))
+    ends, starts = edges[1::2], np.r_[edges[2::2], len(mask)]
+    return [(e * HOP_S, s * HOP_S) for e, s in zip(ends, starts) if s > e]
