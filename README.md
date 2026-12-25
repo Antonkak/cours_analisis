@@ -17,6 +17,8 @@ docs/
   EDA.md                план разведочного анализа обоих датасетов
   enrichment.md         ручное обогащение SPML: источники, квоты, правила отбора
   enrichment_audio.md   ручное обогащение TurnBench: постановка, выбор источника, сбор, разметка
+  eda_spml_results.md   результаты разведочного анализа SPML
+  eda_turnbench_results.md  результаты разведочного анализа TurnBench
   codebook_spml.md      правила разметки собранных промптов
   codebook_eot.md       правила разметки реплик
 data/
@@ -27,20 +29,40 @@ data/
                         и итоговые метки после разбора расхождений (*_labels.csv)
 scripts/
   download_audio.py             скачивание аудио собранных разговоров по описи
+  download_turnbench.py         скачивание TurnBench
   make_turn_tasks.py            задачи-разговоры с предразметкой отрезков речи для Label Studio
   setup_labelstudio_spml.py     проект разметки промптов в Label Studio
   import_labelstudio.py         оба проекта с готовой разметкой в свой Label Studio
   annotation_agreement.py       согласие аннотаторов (процент совпадений, каппа Коэна) и время разметки
+src/
+  common/                       общие метрики, замеры ресурсов и стиль графиков
+  spml/eda.py                   разведочный анализ SPML
+  turns/gold.py                 эталон TurnBench: концы реплик и паузы по разметке трёх аннотаторов
+  turns/audio.py                чтение аудио TurnBench и признаки дорожек
+  turns/eda.py                  разведочный анализ TurnBench
+results/                        сводки и графики анализа
 ```
 
 ## Библиотеки и инструменты
 
 - Python 3.12
 - numpy, scipy — чтение, нарезка и передискретизация аудио
+- pandas, scikit-learn, matplotlib, psutil — анализ данных, метрики, графики, замеры ресурсов
+- pyarrow, soundfile, huggingface_hub — чтение и скачивание датасетов
 - Label Studio 1.23 — разметка
 
 ```
 pip install -r requirements.txt
+```
+
+## Как повторить анализ TurnBench
+
+Датасет открывается после принятия условий на его странице и входа в Hugging Face (`hf auth login`).
+Скачивание — 4,2 ГБ в `data/raw/turnbench/`, это не хранится в git.
+
+```
+python scripts/download_turnbench.py
+python src/turns/eda.py
 ```
 
 ## Как открыть и поправить разметку

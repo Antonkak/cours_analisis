@@ -1,0 +1,748 @@
+{
+  "overview": {
+    "conversations": 38,
+    "hours": 7.307,
+    "duration_min": {
+      "n": 38,
+      "min": 9.68,
+      "q25": 10.413,
+      "median": 10.936,
+      "mean": 11.538,
+      "q75": 12.648,
+      "p95": 14.26,
+      "max": 14.917
+    },
+    "types": {
+      "Argumentative/Deliberative": 8,
+      "Casual/Spontaneous": 7,
+      "Task-Oriented/Transactional": 6,
+      "Narrative/Storytelling": 5,
+      "Instructional": 6,
+      "Collaborative/Problem-Solving": 6
+    },
+    "audio_status": {
+      "clean": 20,
+      "noisy": 18
+    },
+    "actors": 26,
+    "actor_pairs": 13,
+    "actors_in_several_conversations": 22,
+    "max_conversations_per_pair": 4,
+    "actor_genders": {
+      "male": 8,
+      "female": 18
+    }
+  },
+  "labels": {
+    "events_per_annotator": {
+      "a": 7595,
+      "b": 7564,
+      "c": 7706
+    },
+    "by_label": {
+      "Normal Turn": {
+        "a": 2165,
+        "b": 2075,
+        "c": 1914
+      },
+      "Strong Floor Hold": {
+        "a": 400,
+        "b": 409,
+        "c": 542
+      },
+      "Bounded Response": {
+        "a": 53,
+        "b": 71,
+        "c": 74
+      },
+      "Filler": {
+        "a": 83,
+        "b": 73,
+        "c": 75
+      },
+      "Overlap": {
+        "a": 209,
+        "b": 131,
+        "c": 202
+      },
+      "Floor-taking Competitive Interruption": {
+        "a": 152,
+        "b": 231,
+        "c": 90
+      },
+      "Floor-taking Cooperative Interruption": {
+        "a": 254,
+        "b": 207,
+        "c": 247
+      },
+      "Non-floor Taking Competitive Interruption": {
+        "a": 113,
+        "b": 117,
+        "c": 104
+      },
+      "Non-floor Taking Cooperative Interruption": {
+        "a": 291,
+        "b": 276,
+        "c": 412
+      },
+      "Acknowledgement Backchannel": {
+        "a": 554,
+        "b": 521,
+        "c": 596
+      },
+      "Continuer Backchannel": {
+        "a": 937,
+        "b": 1057,
+        "c": 950
+      },
+      "Reaction Backchannel": {
+        "a": 302,
+        "b": 315,
+        "c": 327
+      },
+      "Laughter": {
+        "a": 207,
+        "b": 195,
+        "c": 183
+      },
+      "Awkward Silence": {
+        "a": 14,
+        "b": 1,
+        "c": 1
+      },
+      "Non-Speech Noise": {
+        "a": 1107,
+        "b": 1008,
+        "c": 1189
+      },
+      "Channel Bleed": {
+        "a": 298,
+        "b": 400,
+        "c": 276
+      },
+      "Speech, Non-Linguistic": {
+        "a": 456,
+        "b": 477,
+        "c": 524
+      }
+    },
+    "duration_s": {
+      "Normal Turn": {
+        "n": 6154,
+        "min": 0.299,
+        "q25": 2.785,
+        "median": 5.543,
+        "mean": 7.462,
+        "q75": 9.669,
+        "p95": 19.638,
+        "max": 132.074
+      },
+      "Reaction Backchannel": {
+        "n": 944,
+        "min": 0.34,
+        "q25": 0.745,
+        "median": 1.147,
+        "mean": 1.691,
+        "q75": 1.984,
+        "p95": 4.733,
+        "max": 10.891
+      },
+      "Floor-taking Competitive Interruption": {
+        "n": 473,
+        "min": 0.356,
+        "q25": 4.371,
+        "median": 7.518,
+        "mean": 10.798,
+        "q75": 12.656,
+        "p95": 24.286,
+        "max": 104.185
+      },
+      "Continuer Backchannel": {
+        "n": 2944,
+        "min": 0.228,
+        "q25": 0.523,
+        "median": 0.651,
+        "mean": 0.895,
+        "q75": 0.916,
+        "p95": 2.042,
+        "max": 10.646
+      },
+      "Acknowledgement Backchannel": {
+        "n": 1671,
+        "min": 0.299,
+        "q25": 0.591,
+        "median": 0.803,
+        "mean": 1.154,
+        "q75": 1.298,
+        "p95": 2.93,
+        "max": 13.763
+      },
+      "Floor-taking Cooperative Interruption": {
+        "n": 708,
+        "min": 0.928,
+        "q25": 5.187,
+        "median": 8.409,
+        "mean": 11.421,
+        "q75": 14.677,
+        "p95": 27.664,
+        "max": 96.235
+      },
+      "Laughter": {
+        "n": 585,
+        "min": 0.366,
+        "q25": 1.071,
+        "median": 1.913,
+        "mean": 2.277,
+        "q75": 2.804,
+        "p95": 5.892,
+        "max": 13.228
+      },
+      "Non-floor Taking Competitive Interruption": {
+        "n": 334,
+        "min": 0.382,
+        "q25": 1.089,
+        "median": 2.058,
+        "mean": 2.974,
+        "q75": 3.578,
+        "p95": 7.58,
+        "max": 47.84
+      },
+      "Non-floor Taking Cooperative Interruption": {
+        "n": 979,
+        "min": 0.356,
+        "q25": 1.294,
+        "median": 2.16,
+        "mean": 2.76,
+        "q75": 3.556,
+        "p95": 6.966,
+        "max": 19.837
+      },
+      "Strong Floor Hold": {
+        "n": 1351,
+        "min": 0.557,
+        "q25": 5.468,
+        "median": 9.568,
+        "mean": 11.964,
+        "q75": 15.366,
+        "p95": 27.594,
+        "max": 132.074
+      },
+      "Overlap": {
+        "n": 542,
+        "min": 0.356,
+        "q25": 1.468,
+        "median": 3.274,
+        "mean": 5.165,
+        "q75": 5.963,
+        "p95": 15.032,
+        "max": 54.922
+      },
+      "Speech, Non-Linguistic": {
+        "n": 1457,
+        "min": 0.165,
+        "q25": 0.596,
+        "median": 1.024,
+        "mean": 1.569,
+        "q75": 1.817,
+        "p95": 4.752,
+        "max": 20.233
+      },
+      "Bounded Response": {
+        "n": 198,
+        "min": 0.354,
+        "q25": 0.672,
+        "median": 1.122,
+        "mean": 1.777,
+        "q75": 2.047,
+        "p95": 4.896,
+        "max": 18.695
+      },
+      "Channel Bleed": {
+        "n": 974,
+        "min": 0.2,
+        "q25": 0.99,
+        "median": 2.006,
+        "mean": 3.944,
+        "q75": 4.544,
+        "p95": 14.548,
+        "max": 41.409
+      },
+      "Filler": {
+        "n": 231,
+        "min": 0.204,
+        "q25": 0.602,
+        "median": 0.851,
+        "mean": 1.209,
+        "q75": 1.31,
+        "p95": 3.364,
+        "max": 9.058
+      },
+      "Non-Speech Noise": {
+        "n": 3304,
+        "min": 0.18,
+        "q25": 0.668,
+        "median": 1.256,
+        "mean": 2.013,
+        "q75": 2.495,
+        "p95": 6.357,
+        "max": 23.54
+      },
+      "Awkward Silence": {
+        "n": 16,
+        "min": 1.211,
+        "q25": 1.772,
+        "median": 2.682,
+        "mean": 2.73,
+        "q75": 3.418,
+        "p95": 4.533,
+        "max": 5.163
+      }
+    },
+    "quality": {
+      "empty_tracks": 0,
+      "non_positive_duration": 0,
+      "outside_audio": 0,
+      "unknown_label": 0,
+      "overlaps_in_track": 0,
+      "speech_events_without_text": {
+        "Normal Turn": 12,
+        "Reaction Backchannel": 2,
+        "Continuer Backchannel": 9,
+        "Acknowledgement Backchannel": 3,
+        "Laughter": 6,
+        "Overlap": 3,
+        "Filler": 2,
+        "Awkward Silence": 15
+      }
+    }
+  },
+  "agreement": {
+    "frame_s": 0.1,
+    "classes": [
+      "нет события",
+      "реплика",
+      "перебивание с перехватом",
+      "поддакивание",
+      "перебивание без перехвата",
+      "смех",
+      "неловкая пауза",
+      "шум"
+    ],
+    "class_confusion": [
+      [
+        0.9668,
+        0.0008,
+        0.0002,
+        0.0007,
+        0.0002,
+        0.0003,
+        0.0004,
+        0.0307
+      ],
+      [
+        0.0007,
+        0.8966,
+        0.071,
+        0.0109,
+        0.0175,
+        0.0019,
+        0.0001,
+        0.0013
+      ],
+      [
+        0.0008,
+        0.3526,
+        0.5932,
+        0.0033,
+        0.0492,
+        0.0008,
+        0.0,
+        0.0001
+      ],
+      [
+        0.0064,
+        0.116,
+        0.007,
+        0.7718,
+        0.0688,
+        0.0171,
+        0.0,
+        0.0131
+      ],
+      [
+        0.0024,
+        0.3115,
+        0.1758,
+        0.1148,
+        0.3826,
+        0.0088,
+        0.0005,
+        0.0037
+      ],
+      [
+        0.0104,
+        0.094,
+        0.0079,
+        0.0791,
+        0.0243,
+        0.7666,
+        0.0,
+        0.0176
+      ],
+      [
+        0.4692,
+        0.0797,
+        0.0,
+        0.0,
+        0.0387,
+        0.0,
+        0.0843,
+        0.328
+      ],
+      [
+        0.1325,
+        0.0067,
+        0.0001,
+        0.0063,
+        0.0011,
+        0.0018,
+        0.0011,
+        0.8503
+      ]
+    ],
+    "all_classes": {
+      "cohen": {
+        "a-b": 0.8447,
+        "a-c": 0.7972,
+        "b-c": 0.8097
+      },
+      "fleiss": 0.8171
+    },
+    "has_floor": {
+      "fleiss": 0.9281
+    },
+    "turn_ends_f1": {
+      "tolerance_s": [
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        1.0
+      ],
+      "a-b": [
+        0.8933,
+        0.8942,
+        0.8957,
+        0.8964,
+        0.8976,
+        0.8988
+      ],
+      "a-c": [
+        0.8867,
+        0.8876,
+        0.8876,
+        0.8879,
+        0.8882,
+        0.8885
+      ],
+      "b-c": [
+        0.8863,
+        0.8879,
+        0.8898,
+        0.8907,
+        0.8917,
+        0.8929
+      ]
+    },
+    "turn_ends_abs_diff_s": {
+      "n": 8619,
+      "min": 0.0,
+      "q25": 0.0,
+      "median": 0.0,
+      "mean": 0.001,
+      "q75": 0.0,
+      "p95": 0.0,
+      "max": 0.444
+    }
+  },
+  "gold": {
+    "eot": 1904,
+    "hold": 1063,
+    "decision_points": 2967,
+    "eot_per_conversation": {
+      "n": 38,
+      "min": 17.0,
+      "q25": 30.0,
+      "median": 48.5,
+      "mean": 50.105,
+      "q75": 62.75,
+      "p95": 87.75,
+      "max": 113.0
+    },
+    "eot_by_third": [
+      574,
+      600,
+      730
+    ],
+    "by_type": {
+      "Argumentative/Deliberative": {
+        "eot": 446,
+        "hold": 151,
+        "eot_per_min": 4.83
+      },
+      "Casual/Spontaneous": {
+        "eot": 502,
+        "hold": 242,
+        "eot_per_min": 5.69
+      },
+      "Task-Oriented/Transactional": {
+        "eot": 296,
+        "hold": 121,
+        "eot_per_min": 4.18
+      },
+      "Narrative/Storytelling": {
+        "eot": 152,
+        "hold": 207,
+        "eot_per_min": 2.66
+      },
+      "Instructional": {
+        "eot": 227,
+        "hold": 202,
+        "eot_per_min": 3.33
+      },
+      "Collaborative/Problem-Solving": {
+        "eot": 281,
+        "hold": 140,
+        "eot_per_min": 4.56
+      }
+    },
+    "hold_duration_s": {
+      "n": 1063,
+      "min": 0.001,
+      "q25": 0.23,
+      "median": 0.422,
+      "mean": 0.558,
+      "q75": 0.725,
+      "p95": 1.534,
+      "max": 3.249
+    },
+    "transfer_gap_s": {
+      "n": 1866,
+      "min": -22.091,
+      "q25": -1.367,
+      "median": -0.344,
+      "mean": -0.74,
+      "q75": 0.224,
+      "p95": 1.29,
+      "max": 20.635
+    },
+    "transfer_overlap_share": 0.6436,
+    "both_hold_floor_share": 0.0591
+  },
+  "audio": {
+    "tracks": 76,
+    "formats": {
+      "FLAC PCM_24, 48000 Гц, каналов 1": 76
+    },
+    "max_duration_diff_s": 0.0,
+    "tracks_with_clipping": 18,
+    "max_abs_dc": 1.7e-05,
+    "peak": {
+      "n": 76,
+      "min": 0.097,
+      "q25": 0.329,
+      "median": 0.553,
+      "mean": 0.603,
+      "q75": 0.883,
+      "p95": 1.0,
+      "max": 1.0
+    },
+    "noise_db": {
+      "n": 76,
+      "min": -83.547,
+      "q25": -76.404,
+      "median": -73.871,
+      "mean": -72.351,
+      "q75": -71.343,
+      "p95": -56.726,
+      "max": -48.304
+    },
+    "speech_db": {
+      "n": 76,
+      "min": -49.216,
+      "q25": -45.309,
+      "median": -39.758,
+      "mean": -39.844,
+      "q75": -34.746,
+      "p95": -30.365,
+      "max": -27.451
+    },
+    "speech_share": {
+      "n": 76,
+      "min": 0.133,
+      "q25": 0.408,
+      "median": 0.489,
+      "mean": 0.513,
+      "q75": 0.587,
+      "p95": 0.792,
+      "max": 0.984
+    },
+    "marked_share": {
+      "n": 76,
+      "min": 0.154,
+      "q25": 0.513,
+      "median": 0.56,
+      "mean": 0.57,
+      "q75": 0.672,
+      "p95": 0.802,
+      "max": 0.886
+    },
+    "rolloff95_hz": {
+      "n": 76,
+      "min": 1382.812,
+      "q25": 1775.391,
+      "median": 2203.125,
+      "mean": 2705.489,
+      "q75": 2821.289,
+      "p95": 7110.352,
+      "max": 8589.844
+    },
+    "share_above_8k": {
+      "n": 76,
+      "min": 0.0,
+      "q25": 0.003,
+      "median": 0.006,
+      "mean": 0.011,
+      "q75": 0.014,
+      "p95": 0.033,
+      "max": 0.068
+    },
+    "zero_run_s": {
+      "n": 76,
+      "min": 0.0,
+      "q25": 0.0,
+      "median": 0.0,
+      "mean": 0.158,
+      "q75": 0.001,
+      "p95": 2.0,
+      "max": 2.0
+    },
+    "f0_median_hz": {
+      "n": 76,
+      "min": 85.561,
+      "q25": 120.589,
+      "median": 177.778,
+      "mean": 164.138,
+      "q75": 190.476,
+      "p95": 216.216,
+      "max": 231.884
+    },
+    "snr_db_by_status": {
+      "clean": {
+        "n": 40,
+        "min": 16.363,
+        "q25": 29.639,
+        "median": 31.599,
+        "mean": 32.312,
+        "q75": 34.768,
+        "p95": 40.913,
+        "max": 43.017
+      },
+      "noisy": {
+        "n": 36,
+        "min": 16.143,
+        "q25": 30.757,
+        "median": 33.706,
+        "mean": 32.724,
+        "q75": 35.834,
+        "p95": 40.469,
+        "max": 45.166
+      }
+    },
+    "level_vs_annotation_kappa": 0.7474
+  },
+  "acoustics_before_pause": {
+    "level_last_300ms_db": {
+      "eot": {
+        "n": 1902,
+        "min": -46.202,
+        "q25": -19.98,
+        "median": -12.822,
+        "mean": -13.432,
+        "q75": -6.66,
+        "p95": 0.389,
+        "max": 12.212
+      },
+      "hold": {
+        "n": 1063,
+        "min": -40.335,
+        "q25": -15.708,
+        "median": -10.368,
+        "mean": -10.762,
+        "q75": -5.248,
+        "p95": 1.454,
+        "max": 8.569
+      },
+      "p_value": 2.6864642644784317e-14,
+      "auc": 0.4158
+    },
+    "pitch_last_300ms_semitones": {
+      "eot": {
+        "n": 1653,
+        "min": -20.321,
+        "q25": -5.257,
+        "median": -1.995,
+        "mean": -2.001,
+        "q75": 1.232,
+        "p95": 7.89,
+        "max": 19.411
+      },
+      "hold": {
+        "n": 970,
+        "min": -18.121,
+        "q25": -4.892,
+        "median": -1.664,
+        "mean": -1.486,
+        "q75": 1.79,
+        "p95": 8.117,
+        "max": 14.526
+      },
+      "p_value": 0.019072886556386948,
+      "auc": 0.4726
+    }
+  },
+  "pauses_inside_segments_s": {
+    "n": 6520,
+    "min": 0.2,
+    "q25": 0.25,
+    "median": 0.35,
+    "mean": 0.42,
+    "q75": 0.51,
+    "p95": 0.91,
+    "max": 2.59
+  },
+  "hold_share_longer_than": {
+    "0.2": 0.7865,
+    "0.5": 0.4214,
+    "0.7": 0.2606,
+    "1.0": 0.1421,
+    "2.0": 0.0207
+  },
+  "manual": {
+    "conversations": 10,
+    "minutes": 18.2,
+    "eot": 78,
+    "hold": 465,
+    "hold_duration_s": {
+      "n": 465,
+      "min": 0.2,
+      "q25": 0.34,
+      "median": 0.521,
+      "mean": 0.733,
+      "q75": 0.82,
+      "p95": 1.813,
+      "max": 12.81
+    }
+  }
+}
