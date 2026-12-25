@@ -7,5 +7,8 @@ psutil==7.2.2
 pyarrow==24.0.0
 soundfile==0.14.0
 huggingface_hub==2.8.0
+torch==2.16.0
+transformers==5.27.1
+piper-tts==1.9.2
 notebook==7.7.0
 label-studio==1.23.2

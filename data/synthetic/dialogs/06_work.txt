@@ -1,0 +1,104 @@
+# The delayed release
+Do you have five minutes? / I want to talk about the release before the others join.
+Sure. Is it as bad as it sounded this morning?
+It's not a disaster, / but we're not going to make Thursday. / The payment page works, / the new search works, / but when somebody changes their address in the middle of an order, / we lose the discount. / And nobody noticed until yesterday, / because all of our tests / use the same address.
+How long would it take to fix?
+Fixing it is maybe half a day. / What worries me is / that I don't know what else is like that. / Whoever wrote that part / assumed the address never changes, / and that assumption could be in, um, / in five other places. / I'd like two days / just to go through it properly.
+So we'd be looking at Tuesday.
+Tuesday, or Wednesday to be safe. / I'd rather say Wednesday once / than say Tuesday / and then move it again.
+I agree. / The problem is that marketing already sent out the newsletter. / It says / available from Friday, / in very large letters. / I'll have to call them, / and I'd like to offer them something. / Could we switch on the search on Friday / and leave the rest for Wednesday?
+That should be possible. / They're separate enough. / I'd want to check one thing with Priya first, / because she changed the menu, / and the menu links to both. / But if she says it's fine, / then yes, / I don't see a reason not to.
+Then that's what I'll tell them. / Search on Friday, / everything else on Wednesday. / Can you write me two sentences / about why it's late, / that a normal person can understand?
+We found an error that could have cost customers their discount, / and we'd rather fix it first. / How's that?
+That's perfect. / That's actually better than what I would have written. / And after this is done, / can we add a test / with two different addresses?
+Already did that last night.
+
+# Interviewing a candidate
+Thanks for coming in. / Did you find it all right?
+Yes, thank you. / I was a little early, / so I walked around the block.
+Good. / So, maybe we just start with you telling me / a bit about what you're doing at the moment, / and why you're looking for something new.
+Of course. / Right now I'm at a logistics company, / I've been there for just over four years. / I started in customer support, / and after about a year / I moved to the planning team, / where we decide / which truck goes where on which day. / I like it a lot, / but the team is very small, / there are three of us, / and I've reached the point / where I'm not really learning anything new.
+What would you say you're best at?
+I think I'm good at / noticing when something doesn't add up. / For example, / last year we had one route / that was always late, / and everybody said it was the traffic. / I went through the times for three months, / and it was only late on days / when the truck had been loaded at the second gate. / It turned out / the second gate opened twenty minutes later / than it said on the plan.
+And what happened then?
+We changed the order. / It took, um, / about two minutes to fix, / and it had been like that for years. / So I suppose what I enjoy / is that kind of thing. / Something small / that everyone has gotten used to.
+I like that example. / Let me ask you the opposite. / Tell me about something that went wrong.
+Sure. / In my first month in planning, / I sent two trucks to the same customer / and none to another one. / I had copied a line / and forgotten to change the name. / I noticed it at around ten in the morning, / and I had to call the customer / and tell them their delivery / wasn't coming that day. / I've never copied a line since then. / I always start with an empty one.
+How did the customer take it?
+Better than I expected. / I think because I called him / before he noticed. / He's still a customer, / and he still mentions it.
+That's fair. / Now, what would you like to know about us?
+I'd like to know what a normal week looks like. / Not the job description, / but, like, / what would I actually be doing on a Wednesday?
+
+# Handing over a project
+I'm out from Monday for three weeks, / so I wanted to walk you through everything / while I'm still here.
+Go ahead. I've got my notebook.
+Okay. / There are really only three things that matter. / The first one is the report for the city. / It goes out on the last working day of the month, / and it's almost done, / but the numbers for the third district are missing. / Helen has them. / She'll say she sent them already. / She didn't.
+Good to know. Helen, third district.
+The second one is the supplier. / They're going to call you / and ask if they can deliver a week early. / Please say no. / We don't have the space, / and the last time we agreed, / we had forty boxes in the hallway, / and the fire inspector came.
+On the same day?
+On the same day. / So whatever they offer you, / it's no. / They're very charming. / And the third thing / is the training on the sixteenth. / The room is booked, / the trainer is confirmed, / but somebody has to be there at eight / to open the door, / because the front desk / doesn't start until nine.
+I can do that. Is there a list of who's coming?
+It's in the shared folder, / in the one called training. / There are two files in there, / and I'm sorry about this, / they have almost the same name. / You want the one with the date in it. / The other one is from last year, / and I can't delete it, / because I don't have the rights.
+All right. / And if something comes up that isn't on the list, / can I call you, / or would you rather be left alone?
+If the building is on fire, call me. / For everything else, / ask Robert first. / He's been here longer than anybody, / and he knows how things work, / even if he, um, / even if he'll take twenty minutes to tell you.
+Understood. Where are you going, by the way?
+Portugal. / Two weeks by the sea / and then a few days in Lisbon. / I'm not taking my laptop. / My husband made me promise.
+
+# Budget meeting
+So we have to find about eight percent. / That's what came down from the top, / and I don't think there's any room to negotiate.
+Eight percent of everything, or can we choose where?
+We can choose. / Which is the good news. / I'd rather cut one thing completely / than take a little bit from everybody, / because if you take a little from everybody, / all of it gets worse, / and you still have the same amount of work.
+I agree with that in principle. / But let's look at what's actually in here. / About sixty percent is salaries, / and I assume we're not touching those. / Then there's the rent, / and that's fixed until next year. / So we're really talking about / what's left, / and out of that, / eight percent of the total / is almost a third.
+When you say it like that, it sounds a lot worse.
+It is a lot worse. / So the biggest single thing in there / is the conference. / It's a little under forty thousand, / and I know everybody loves it, / but I've tried to find out / what we actually got from it last year, / and nobody could tell me.
+We met two of our partners there. / I'm not saying that justifies forty thousand. / But it's not nothing. / What if we send two people / instead of having a stand? / That would be, let me think, / around three thousand with travel.
+That gets us most of the way. / And the other thing I noticed / is that we pay for the same software twice. / We have it, / and the design team has their own contract, / and nobody ever put the two together. / It's not a huge amount, / but it's money for nothing.
+Let me take that one. I know who to talk to.
+Great. / And then I'd like to keep the training budget as it is. / I know that's usually the first thing to go. / But we lost three people last year, / and two of them said / they didn't see how they could develop here.
+I'll back you on that. / If someone asks, / tell them what it costs to replace one person. / That usually ends the conversation.
+
+# Fixing a broken report
+The sales report looks strange this week. / Could you have a look?
+Strange how?
+Well, according to this, / we sold eleven hundred units on Sunday. / We're closed on Sunday.
+Huh. / Okay. / Let me open it. / Which tab are you on?
+The second one, the daily overview. / And if you scroll down to the bottom, / the total is right. / It matches what accounting has. / So it's not that there's too much, / it's more like / it's on the wrong day.
+I think I know what this is. / We moved the server last weekend, / and the new one is set to a different time zone. / So everything that was sold on Monday morning / before, um, / before nine or so / gets counted as Sunday.
+But eleven hundred before nine?
+The online orders. / They all get booked in one go at six in the morning. / So that would be / the whole weekend's worth / landing on Sunday / instead of Monday.
+That makes sense. / Is it only this week, / or do I need to go back and check the older ones?
+Only since the move. / So this week, / and I can rerun it for you in about ten minutes. / But let me fix the setting first, / otherwise it'll do the same thing again next Monday.
+Thank you. / I have to send it to the regional office by noon. / Should I tell them there was a problem?
+I would. / They might have opened the old one already, / it goes out automatically at seven. / Just say the daily numbers were shifted by a day / and the total didn't change. / Otherwise somebody will compare the two / and get worried.
+Good thinking. I'll write that now and wait for your version.
+
+# Talking to a customer
+Good morning, you're speaking with Anna. How can I help?
+Hi. / I ordered a lamp from you about two weeks ago, / and it arrived yesterday, / but the, uh, / the glass part is broken. / There's a crack / all the way down one side.
+I'm sorry to hear that. Do you have the order number in front of you?
+I do, one second. / It's on the other piece of paper. / Okay, / it's four seven, / two two, / nine, / and then it says B. / I don't know if you need the B.
+The B is helpful, actually. / It tells me which warehouse it came from. / Just a moment, / I'm opening your order. / Yes, / here it is, / the brass table lamp. / Was the box damaged as well, / or did it look fine from the outside?
+The box was fine. / That's what surprised me. / I think it was already broken / when somebody packed it, / because the paper around it was very neat, / and there were no small pieces in the box.
+Thank you, that's useful for us. / So there are two things I can offer you. / I can send you just the glass part, / that would be with you in about three days, / or you can return the whole lamp / and get your money back.
+Could I just get the glass? / The rest of it is fine, / and I already put it together, / and I'd hate to take it apart again.
+Of course. / I'll send it out today. / You don't have to return the broken one, / just please be careful when you throw it away. / Is the delivery address still the same?
+It is, / but could they leave it with the neighbor / if I'm not in? / Last time they took it back to the depot, / and it's quite far, / and I don't drive.
+I'll put a note on it. / What's the name of the neighbor?
+Fischer, on the ground floor. / She's always home.
+Perfect. / Then you'll get a message from us / when it's on its way. / Is there anything else I can do for you?
+No, that's everything. Thanks a lot.
+
+# After the presentation
+So, how do you think it went?
+Honestly, / better than I expected. / The first five minutes were rough, / because the slides wouldn't load / and I just stood there. / But once we got to the part with the map, / I could see they were interested.
+They were. / The woman on the left, / I think she's the head of planning, / she wrote something down every time you mentioned the schools.
+I noticed that too. / I was a bit thrown by the question about the costs, though. / I had the number, / I knew I had the number, / and I just could not find it. / I think I said / somewhere around two million.
+It's two point three.
+I know! / I remembered it / as soon as we were in the elevator. / Should we write to them? / I don't want them to think / we were trying to make it look cheaper.
+Yes, but keep it short. / We have to send them the slides anyway. / Just put it in the same message, / something like, / by the way, / the exact figure is two point three, / and you'll find it on page twelve. / Then it looks careful / instead of embarrassing.
+Good. / And what did you think about the guy with the glasses? / He didn't say anything for the whole hour, / and then at the end / he asked about the bridge.
+That was the best question of the day. / And I don't think we have a good answer. / If the bridge is closed for two years, / then half of our plan / has to go through the old town, / and the streets there are too narrow for buses.
+So what do we do about it?
+I'd like to go there and look at it. / Take a tape measure, / walk the whole route, / see what's really possible. / It's one afternoon. / And then in the next meeting / we can say we've been there.
+Thursday?
+Thursday works. / I'll bring the coffee, / you bring the tape measure.
