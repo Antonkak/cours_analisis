@@ -29,7 +29,6 @@ scripts/
   download_audio.py             скачивание аудио собранных разговоров по описи
   make_turn_tasks.py            задачи-разговоры с предразметкой отрезков речи для Label Studio
   setup_labelstudio_spml.py     проект разметки промптов в Label Studio
-  setup_labelstudio_turns.py    проект разметки реплик в Label Studio
   import_labelstudio.py         оба проекта с готовой разметкой в свой Label Studio
   annotation_agreement.py       согласие аннотаторов (процент совпадений, каппа Коэна) и время разметки
 ```
@@ -70,10 +69,10 @@ pip install -r requirements.txt
 
    ```
    set LS_TOKEN=<токен>
-   python scripts/import_labelstudio.py --annotator 1=<почта Егора> --annotator 4=<почта Антона>
+   python scripts/import_labelstudio.py --annotator 1=<почта Егора> --annotator 4=<почта Антона> --annotator 2=<почта Егора> --annotator 3=<почта Антона>
    ```
 
-   Номера 1 и 4 — так аннотаторы записаны в выгрузках. По почте разметка достаётся своему автору;
+   Так аннотаторы записаны в выгрузках: в SPML — 1 (Егор) и 4 (Антон), в репликах — 2 (Егор) и 3 (Антон). По почте разметка достаётся своему автору;
    если почту не указать, аннотация будет записана на того, кто запускает импорт.
 6. Поправить разметку в Label Studio — каждый под своей учётной записью.
 7. Выгрузить проект (Export → JSON), положить файл поверх `data/annotations/spml_labelstudio.json` или
@@ -87,7 +86,7 @@ pip install -r requirements.txt
    Скрипт обновит таблицу `*_labels.csv`: итоговые метки, уже проставленные после разбора расхождений,
    сохраняются, новые расхождения остаются с пустой колонкой `final_label` — их нужно разобрать по codebook.
 
-## Как создать проекты разметки с нуля
+## Как создать проект разметки промптов с нуля
 
-Проекты без разметки создают `scripts/setup_labelstudio_spml.py` и `scripts/setup_labelstudio_turns.py`
+Проект без разметки создаёт `scripts/setup_labelstudio_spml.py`
 (Label Studio запущен как в шаге 3, токен — в `LS_TOKEN`). После разметки — шаг 7.
