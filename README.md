@@ -37,7 +37,8 @@ notebooks/
   turnbench_dataset.ipynb       единый набор точек для обучения: TurnBench и собранные разговоры
   turnbench_synthetic.ipynb     создание синтетических разговоров
   turnbench_synthetic_quality.ipynb  проверка качества синтетики
-  turnbench_training.ipynb      обучение на разных вариантах данных
+  turnbench_enriched_eda.ipynb  анализ данных после обогащения
+  turnbench_training.ipynb      обучение на разных вариантах данных и выводы
 src/
   common/                       общие метрики, замеры ресурсов и стиль графиков
   spml/eda.py                   разведочный анализ SPML
@@ -72,7 +73,7 @@ pip install -r requirements.txt
    TurnBench (4,2 ГБ) в `data/raw/turnbench/`, в git он не хранится.
 2. Скачать аудио собранных разговоров: `python scripts/download_audio.py`.
 3. Выполнить `notebooks/turnbench_dataset.ipynb`. Набор точек появится в `data/processed/turns/`.
-4. Выполнить `notebooks/turnbench_synthetic.ipynb` (озвучка синтетики, около 12 минут) и
+4. Выполнить `notebooks/turnbench_synthetic.ipynb` (озвучка синтетики, около 10 минут) и
    `notebooks/turnbench_synthetic_quality.ipynb` (проверка её качества).
 5. Выполнить `notebooks/turnbench_training.ipynb`. Нужна видеокарта NVIDIA и PyTorch с её поддержкой, его ставить
    до остальных библиотек: `pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132`.

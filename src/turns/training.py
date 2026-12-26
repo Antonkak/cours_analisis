@@ -101,6 +101,13 @@ def split(points, fold):
     return rest[train], rest[val], test
 
 
+def reduce_train(points, train, share, seed):
+    """Случайная доля точек TurnBench с тем же соотношением классов. Меньшая доля целиком входит в большую."""
+    rng = np.random.default_rng(seed)
+    y = points.y.to_numpy()[train]
+    return np.sort(np.concatenate([rng.permutation(train[y == c])[:round(share * (y == c).sum())] for c in (0, 1)]))
+
+
 class LogMel(nn.Module):
     """Спектрограмма как у Whisper: 80 полос, шаг 10 мс. Громкость записи на неё не влияет."""
 
@@ -241,15 +248,22 @@ def crop(wave, seconds):
     return wave[:, -int((seconds + AFTER_S) * SR):]
 
 
-def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=MAX_STEPS, folder=RUNS_DIR):
-    """Одно обучение. Результат пишется в файл; если он уже есть, обучение пропускается."""
-    path = folder / f"{model}_{seconds:g}s_{VARIANTS.index(variant) + 1}_f{fold}_s{seed}.json"
+def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=MAX_STEPS, folder=RUNS_DIR,
+        share=1.0):
+    """Одно обучение. Результат пишется в файл; если он уже есть, обучение пропускается.
+
+    share — какая доля обучающих точек TurnBench используется; отложенные пары и проверка не меняются.
+    """
+    suffix = "" if share == 1 else f"_tb{100 * share:g}"
+    path = folder / f"{model}_{seconds:g}s_{VARIANTS.index(variant) + 1}_f{fold}_s{seed}{suffix}.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(seed)
     generator = torch.Generator(device).manual_seed(seed)
     train, val, test = split(points, fold)
+    if share < 1:
+        train = reduce_train(points, train, share, seed)
     rows = variant_rows(points, train, variant, seed)
     distort = variant == VARIANTS[-1]
     y = points.y.to_numpy()
@@ -297,7 +311,7 @@ def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=M
     threshold = float(thresholds[np.argmax(f1[:-1])])  # порог выбираем на отложенных парах, не на проверке
     started = time.perf_counter()
     prob = predict(net, mel, x_test, seconds)
-    result = {"model": model, "seconds": seconds, "variant": variant, "fold": fold, "seed": seed,
+    result = {"model": model, "seconds": seconds, "variant": variant, "fold": fold, "seed": seed, "share": share,
               "train_points": len(rows), "parameters": sum(p.numel() for p in net.parameters()),
               "val_ap": float(best), "threshold": threshold, "best_step": best_step, "steps": step,
               "train_s": elapsed, "predict_ms": 1000 * (time.perf_counter() - started) / len(test),
