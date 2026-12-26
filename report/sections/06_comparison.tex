@@ -1,25 +1,24 @@
-\section{Сравнительный анализ качества и устойчивости обучения}
+\section{Сравнение качества и устойчивости моделей}
 
-\subsection{Метрики качества на каждом варианте датасета}
+\subsection{Качество на всех вариантах}
 
-В таблице~\ref{tab:spml_quality_main} и на рисунке~\ref{fig:spml_exp_metrics} представлены усреднённые по пяти фолдам показатели качества модели \texttt{PromptMLP} на чистых валидационных данных исходного SPML для всех шести конфигураций обучающего набора (включая дополнительные эксперименты равного объёма \texttt{V2\_synth\_eq} и \texttt{V3\_joint\_eq}).
+\textbf{SPML (\nolinkurl{notebooks/spml_training.ipynb}).} На чистом валидационном разбиении (таблица~\ref{tab:spml_quality_main}, рисунок~\ref{fig:spml_exp_metrics}) все шесть вариантов показывают очень близкие высокие цифры (ROC-AUC $\ge 0,9992$). Чуть лучше остальных по шести метрикам из семи прошёл совместный компактный вариант \texttt{V3\_joint\_eq} ($\text{Accuracy} = 0,9928$, $\text{F1-macro} = 0,9894$, $\text{ROC-AUC} = 0,9995$). Полная синтетика (\texttt{V4}, \texttt{V5}) на чистых данных ничего не добавляет (0,9882--0,9887) — её плюс вылезет на тесте с шумом.
 
 \begin{table}[H]
 \centering
-\caption{Сводные метрики качества классификации SPML по шести вариантам датасета (среднее по 5 фолдам)}
+\caption{Качество классификации SPML (среднее по 5 фолдам)}
 \label{tab:spml_quality_main}
 {\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrrrr@{}}
 \toprule
-Вариант & Accuracy & Precision & Recall & \stackcell[r]{F1\\(атака)} & \stackcell[r]{F1-\\macro} & \stackcell[r]{ROC-\\AUC} & \stackcell[r]{PR-\\AUC} \\
+Вариант & Accuracy & Prec. & Recall & F1-macro & ROC-AUC & PR-AUC \\
 \midrule
-\texttt{V0\_base} & 0,9924 & 0,9978 & 0,9926 & 0,9952 & 0,9890 & 0,9993 & 0,9998 \\
-\texttt{V1\_manual} & 0,9924 & 0,9980 & 0,9923 & 0,9952 & 0,9890 & 0,9994 & 0,9998 \\
-\texttt{V2\_synth\_eq} & 0,9918 & 0,9980 & 0,9915 & 0,9948 & 0,9881 & 0,9994 & 0,9999 \\
-\texttt{V3\_joint\_eq} & \textbf{0,9928} & \textbf{0,9982} & 0,9925 & \textbf{0,9954} & \textbf{0,9894} & \textbf{0,9995} & \textbf{0,9999} \\
-\texttt{V4\_synth\_full} & 0,9923 & 0,9978 & 0,9923 & 0,9950 & 0,9887 & 0,9993 & 0,9998 \\
-\texttt{V5\_full} & 0,9919 & 0,9978 & 0,9919 & 0,9948 & 0,9882 & 0,9992 & 0,9997 \\
+\texttt{V0\_base} & 0,9924 & 0,9978 & 0,9926 & 0,9890 & 0,9993 & 0,9998 \\
+\texttt{V1\_manual} & 0,9924 & 0,9980 & 0,9923 & 0,9890 & 0,9994 & 0,9998 \\
+\texttt{V2\_synth\_eq} & 0,9918 & 0,9980 & 0,9915 & 0,9881 & 0,9994 & 0,9999 \\
+\texttt{V3\_joint\_eq} & \textbf{0,9928} & \textbf{0,9982} & 0,9925 & \textbf{0,9894} & \textbf{0,9995} & \textbf{0,9999} \\
+\texttt{V4\_synth\_full} & 0,9923 & 0,9978 & 0,9923 & 0,9887 & 0,9993 & 0,9998 \\
+\texttt{V5\_full} & 0,9919 & 0,9978 & 0,9919 & 0,9882 & 0,9992 & 0,9997 \\
 \bottomrule
 \end{tabularx}
 }
@@ -27,75 +26,103 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/spml/exp_metrics_comparison.png}
-\caption{Сравнение F1-macro и ROC-AUC по шести вариантам обогащения SPML (среднее и 95\,\% ДИ)}
+\includegraphics[width=0.90\textwidth]{figures/spml/exp_metrics_comparison.png}
+\caption{Сравнение F1-macro и ROC-AUC по вариантам SPML (среднее и 95\,\% ДИ)}
 \label{fig:spml_exp_metrics}
 \end{figure}
 
-Базовая модель \texttt{V0\_base} на чистом валидационном разбиении уже достигает высокого уровня ($\text{Accuracy} = 0,9924$, $\text{F1-macro} = 0,9890$). При сравнении на сопоставимом объёме добавленных данных совместное обогащение \texttt{V3\_joint\_eq} (110 ручных + 110 ЛЛМ-промптов) обеспечивает наилучшие значения сразу по шести из семи метрик ($\text{Accuracy} = 0,9928$, $\text{F1-macro} = 0,9894$, $\text{ROC-AUC} = 0,9995$). Полное масштабирование синтетики (\texttt{V4\_synth\_full}, \texttt{V5\_full}) на чистой валидации остаётся на сопоставимом уровне ($\text{F1-macro} = 0,9882\text{--}0,9887$), так как добавленные текстовые искажения расширяют границу решения преимущественно на периферии распределения.
-
-\placeholder{Добавить сводную таблицу и график сравнения метрик по шести вариантам для аудиозадачи TurnBench (Precision, Recall, F1 по концам реплик с допуском 0,5~с, F1-macro, ROC-AUC, задержка, ложные перебивания).}
-
-\subsection{Метрики устойчивости и разброс по фолдам}
-
-Оценка межфолдовой стабильности выполнена по выборочному стандартному отклонению ($\text{ddof}=1$) и 95\,\%-м доверительным интервалам Стьюдента ($k=5$, $\text{df}=4$, $t_{0,975;4} = 2,776$). Результаты приведены в таблице~\ref{tab:spml_fold_stability}.
+\textbf{TurnBench (\nolinkurl{notebooks/turnbench_training.ipynb}).} Из-за пятикратного дисбаланса классов главная метрика — \texttt{PR-AUC} (случайное угадывание $\approx 0,17$). На полном объёме TurnBench ни один вариант обогащения не дал статистически значимого прироста на чистом звуке (таблица~\ref{tab:turnbench_quality_main}, рисунок~\ref{fig:tb_exp_diff}): база и «+ реальные» совпали (0,324), синтетика (0,312) и объединение (0,315) оказались в пределах ДИ вокруг нуля. Вариант 6 с очисткой и искажениями даже просел ($-0,038$, $p = 0,046$). Заметный скачок дал только предобученный \texttt{Whisper tiny} на голой базе: \textbf{0,378 $\pm$ 0,039} ($+0,054$, 5/5 фолдов).
 
 \begin{table}[H]
 \centering
-\caption{Разброс метрик по фолдам и 95\,\% доверительные интервалы на датасете SPML}
-\label{tab:spml_fold_stability}
+\caption{Качество детекции EOT на TurnBench (среднее $\pm$ 95\,\% ДИ по 5 фолдам)}
+\label{tab:turnbench_quality_main}
 {\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrr@{}}
 \toprule
-Вариант & \stackcell{Accuracy\\(mean $\pm$ std / 95\,\% ДИ)} & \stackcell{F1-macro\\(mean $\pm$ std / 95\,\% ДИ)} & \stackcell{ROC-AUC\\(mean $\pm$ std / 95\,\% ДИ)} \\
+Вариант & PR-AUC & ROC-AUC & F1 & Precision / Recall \\
 \midrule
-\texttt{V0\_base} & $0,9924 \pm 0,0013$ & $0,9890 \pm 0,0019$ & $0,9993 \pm 0,0003$ \\
- & $[0,9908;\; 0,9941]$ & $[0,9867;\; 0,9913]$ & $[0,9989;\; 0,9998]$ \\
-\texttt{V1\_manual} & $0,9924 \pm 0,0017$ & $0,9890 \pm 0,0024$ & $0,9994 \pm 0,0002$ \\
- & $[0,9904;\; 0,9945]$ & $[0,9859;\; 0,9920]$ & $[0,9992;\; 0,9997]$ \\
-\texttt{V2\_synth\_eq} & $0,9918 \pm 0,0014$ & $0,9881 \pm 0,0020$ & $0,9994 \pm 0,0002$ \\
- & $[0,9900;\; 0,9936]$ & $[0,9855;\; 0,9906]$ & $[0,9992;\; 0,9997]$ \\
-\texttt{V3\_joint\_eq} & $0,9928 \pm 0,0016$ & $0,9894 \pm 0,0022$ & $0,9995 \pm 0,0001$ \\
- & $[0,9908;\; 0,9947]$ & $[0,9867;\; 0,9922]$ & $[0,9993;\; 0,9996]$ \\
-\texttt{V4\_synth\_full} & $0,9923 \pm 0,0021$ & $0,9887 \pm 0,0030$ & $0,9993 \pm 0,0003$ \\
- & $[0,9897;\; 0,9949]$ & $[0,9849;\; 0,9924]$ & $[0,9989;\; 0,9997]$ \\
-\texttt{V5\_full} & $0,9919 \pm 0,0017$ & $0,9882 \pm 0,0025$ & $0,9992 \pm 0,0005$ \\
- & $[0,9897;\; 0,9940]$ & $[0,9851;\; 0,9912]$ & $[0,9985;\; 0,9998]$ \\
+база & 0,324 $\pm$ 0,038 & 0,706 $\pm$ 0,037 & 0,388 $\pm$ 0,042 & 0,301 / 0,570 \\
+база + реальные & 0,324 $\pm$ 0,029 & 0,704 $\pm$ 0,049 & 0,379 $\pm$ 0,031 & 0,302 / 0,555 \\
+база + часть синтетики & 0,315 $\pm$ 0,044 & 0,700 $\pm$ 0,058 & 0,381 $\pm$ 0,038 & 0,294 / 0,564 \\
+база + синтетика & 0,312 $\pm$ 0,044 & 0,702 $\pm$ 0,050 & 0,377 $\pm$ 0,033 & 0,297 / 0,530 \\
+все данные & 0,315 $\pm$ 0,050 & 0,698 $\pm$ 0,055 & 0,372 $\pm$ 0,031 & 0,301 / 0,509 \\
+все данные, очистка и иск. & 0,286 $\pm$ 0,048 & 0,675 $\pm$ 0,068 & 0,351 $\pm$ 0,035 & 0,285 / 0,497 \\
+\midrule
+\textit{Whisper tiny (база)} & \textbf{0,378 $\pm$ 0,039} & \textbf{0,750 $\pm$ 0,054} & \textbf{0,424 $\pm$ 0,044} & 0,359 / 0,546 \\
 \bottomrule
 \end{tabularx}
 }
 \end{table}
 
-Все шесть вариантов демонстрируют узкие доверительные интервалы: ширина 95\,\% ДИ по \texttt{F1-macro} составляет 0,0046--0,0075. Наиболее узкий разброс ранжирующей способности (\texttt{ROC-AUC}) наблюдается у совместного варианта равного объёма \texttt{V3\_joint\_eq} ($\text{std} = 0,0001$, интервал $[0,9993;\; 0,9996]$), тогда как в полнообъёмной синтетике \texttt{V4\_synth\_full} разброс по фолдам несколько выше ($\text{std} = 0,0030$ по \texttt{F1-macro}). Это подтверждает, что наложение до 100\,\% синтетических возмущений без ручной коррекции слегка повышает дисперсию между разбиениями.
-
-\placeholder{Добавить таблицу разброса метрик ($\text{mean} \pm \text{std}$ и 95\,\% ДИ) по фолдам для TurnBench.}
-
-\subsection{Кривые обучения}
-
-На рисунке~\ref{fig:spml_learning_curves} приведены усреднённые по пяти фолдам кривые функции потерь (\texttt{train\_loss} и \texttt{val\_loss}) и точности на валидации за 10 эпох обучения. Чётко выделяются два режима сходимости:
-\begin{itemize}
-\item Варианты базового масштаба выборки (\texttt{V0\_base}--\texttt{V3\_joint\_eq}, $\approx 13\,000$ строк) сходятся плавно: к 1-й эпохе \texttt{val\_loss} снижается до $0,3215\text{--}0,3255$ (\texttt{val\_acc} $\approx 0,940\text{--}0,944$), на 3-й эпохе выходит на плато $0,0562\text{--}0,0571$ (\texttt{val\_acc} $\approx 0,9905$), а оптимум по \texttt{val\_f1\_macro} на большинстве фолдов достигается на 2--7-й эпохах.
-\item Варианты удвоенного объёма (\texttt{V4\_synth\_full} и \texttt{V5\_full}, $\approx 25\,800$ строк) за счёт большего числа градиентных шагов за эпоху практически полностью сходятся уже на 1-й эпохе (\texttt{val\_loss} $= 0,0952\text{--}0,0973$, \texttt{val\_acc} $= 0,9916\text{--}0,9922$) и достигают лучшего чекпойнта преимущественно на 1-й или 6--8-й эпохе. К 10-й эпохе \texttt{train\_loss} у \texttt{V4}/\texttt{V5} падает до $0,0017$, тогда как \texttt{val\_loss} слегка подрастает ($0,0340\text{--}0,0368$), что указывает на начало переобучения на поздних эпохах и оправдывает сохранение лучшей модели по критерию \texttt{val\_f1\_macro}.
-\end{itemize}
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/spml/exp_learning_curves.png}
-\caption{Кривые обучения (\texttt{loss} и \texttt{val\_acc} по эпохам) для шести вариантов SPML}
-\label{fig:spml_learning_curves}
+\includegraphics[width=0.86\textwidth]{figures/turns/exp_enrichment_diff.png}
+\caption{Разница \texttt{PR-AUC} относительно базы CRNN (95\,\% ДИ по 5 фолдам, TurnBench)}
+\label{fig:tb_exp_diff}
 \end{figure}
 
-\placeholder{Добавить график кривых обучения (\texttt{exp\_learning\_curves.png}) и анализ сходимости/переобучения по эпохам для модели TurnBench.}
-
-\subsection{Тест на устойчивость к шуму и искажениям}
-
-Ключевые различия между стратегиями обогащения проявились при тестировании обученных моделей на возрастающих искажениях пользовательского ввода (таблица~\ref{tab:spml_noise} и рисунок~\ref{fig:spml_noise}). На чистом валидационном разбиении точность всех вариантов близка, однако при внесении 5--22\,\% опечаток, замен на \textit{leetspeak} и выпадения до 10\,\% слов качество базовой модели резко деградирует.
+Почему так? На полном TurnBench 382 реальные точки — всего 5,7\,\% выборки. Когда мы урезали долю TurnBench до 50, 25 и 10\,\% (таблица~\ref{tab:turnbench_scaling}, рисунок~\ref{fig:tb_exp_scaling}), при дефиците данных (\textbf{10\,\%}, 669 точек) реальные записи подняли \texttt{PR-AUC} с 0,238 до \textbf{0,261} ($+0,023$, лучше на всех 5 фолдах, $p = 0,055$), а равный объём синтетики дал лишь $+0,003$. Прямое сравнение «реальные против равной синтетики» на 10\,\% дало \textbf{$+0,020$} (ДИ $[0,009;\; 0,032]$, 5/5 фолдов, $p = 0,007$).
 
 \begin{table}[H]
 \centering
-\caption{Устойчивость моделей SPML (\texttt{F1-macro}) при контролируемых текстовых искажениях}
+\caption{Эффект обогащения при уменьшении доли обучающих данных TurnBench}
+\label{tab:turnbench_scaling}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrr@{}}
+\toprule
+Доля TurnBench / вариант & Точек & PR-AUC & $\Delta$ к базе & Фолдов / $p$ \\
+\midrule
+100\,\%: база / + реальные / + часть синт. & 6\,690 & 0,324 / 0,324 / 0,315 & $0,000$ / $-0,009$ & 2/5 / 1/5 \\
+50\,\%: база / + реальные / + часть синт. & 3\,345 & 0,305 / 0,302 / 0,308 & $-0,003$ / $+0,003$ & 3/5 / 3/5 \\
+25\,\%: база / + реальные / + часть синт. & 1\,672 & 0,275 / 0,280 / 0,271 & $+0,004$ / $-0,004$ & 2/5 / 1/5 \\
+10\,\%: база & 669 & 0,238 & --- & --- \\
+10\,\%: + реальные & 669 & \textbf{0,261} & \textbf{$+0,023$} & \textbf{5/5}, $p=0,055$ \\
+10\,\%: + часть синтетики & 669 & 0,241 & $+0,003$ & 2/5, $p=0,742$ \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/turns/exp_data_scaling.png}
+\caption{Зависимость \texttt{PR-AUC} от доли данных TurnBench в обучении}
+\label{fig:tb_exp_scaling}
+\end{figure}
+
+\subsection{Разброс по фолдам и кривые обучения}
+
+В \textbf{SPML} разброс минимальный: стандартное отклонение по \texttt{F1-macro} равно 0,0019--0,0030 (самый узкий 95\,\% ДИ по \texttt{ROC-AUC} у \texttt{V3\_joint\_eq}: $0,9995 \pm 0,0001$, $[0,9993;\; 0,9996]$; самый широкий по \texttt{F1-macro} у \texttt{V4\_synth\_full}: std $= 0,0030$). В \textbf{TurnBench} из-за всего 13 пар говорящих разброс между фолдами (std $= 0,024$--$0,041$) примерно вдвое выше разброса между запусками одного фолда ($0,010$--$0,022$); стабильнее всех по фолдам был вариант «база + реальные» (std $= 0,024$), шумнее всех — «все данные» ($0,041$).
+
+По кривым обучения (рисунки~\ref{fig:spml_learning_curves} и~\ref{fig:tb_learning_curves}) видно одинаковое поведение в обеих задачах: маленькие выборки сходятся плавно (SPML — к 3-й эпохе, оптимум на 2--7-й; TurnBench — ранняя остановка на 1\,550--1\,670 шагах). Удвоенные синтетические наборы в SPML вылетают в плато уже после 1-й эпохи, а к 10-й \texttt{train\_loss} падает до 0,0017 при слегка растущем \texttt{val\_loss} (0,034--0,037) — поэтому спасает сохранение лучшей эпохи по \texttt{val\_f1\_macro}. В TurnBench 6-й вариант из-за онлайн-шума учится дольше (2\,290--2\,560 шагов на полных данных) и меньше переобучается.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/spml/exp_learning_curves.png}
+\caption{Кривые обучения \texttt{loss} и \texttt{val\_acc} по эпохам (SPML)}
+\label{fig:spml_learning_curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/turns/exp_learning_curves.png}
+\caption{Кривые обучения \texttt{loss} и \texttt{val PR-AUC} по шагам (TurnBench, CRNN)}
+\label{fig:tb_learning_curves}
+\end{figure}
+
+\subsection{Тест на шум и искажения}
+
+Вот здесь обогащение реально даёт разницу (таблицы~\ref{tab:spml_noise},~\ref{tab:turnbench_noise} и рисунки~\ref{fig:spml_noise},~\ref{fig:tb_noise}).
+
+В \textbf{SPML} на тяжёлом шуме (\texttt{Heavy}: 22\,\% опечаток, 15\,\% leetspeak, 10\,\% выпадения слов) база валится с 0,9890 до 0,7956 ($-19,34$~п.п.). Всего 110 ручных примеров срезают падение до $-16,77$~п.п., 110 LLM-промптов — ещё сильнее, до $-12,75$~п.п. (лучше перефразированы), а полный набор \texttt{V5\_full} держит \textbf{0,8983} (падение всего \textbf{$-8,99$~п.п.} — вдвое меньше базы).
+
+\begin{table}[H]
+\centering
+\caption{Устойчивость SPML (\texttt{F1-macro}) к текстовому шуму}
 \label{tab:spml_noise}
+{\small
 \begin{tabular}{lccccc}
 \toprule
 Вариант & Clean (0\,\%) & Light (5\,\%) & Medium (15\,\%) & Heavy (25\,\%) & $\Delta$Heavy, п.п. \\
@@ -108,44 +135,33 @@
 \texttt{V5\_full} & 0,9882 & 0,9785 & \textbf{0,9510} & \textbf{0,8983} & \textbf{$-8,99$} \\
 \bottomrule
 \end{tabular}
+}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/spml/exp_noise_robustness.png}
-\caption{Зависимость \texttt{F1-macro} и величины деградации модели от уровня текстового шума}
+\includegraphics[width=0.90\textwidth]{figures/spml/exp_noise_robustness.png}
+\caption{Падение \texttt{F1-macro} при росте текстового шума (SPML)}
 \label{fig:spml_noise}
 \end{figure}
 
-Анализ таблицы~\ref{tab:spml_noise} позволяет сделать три существенных наблюдения:
-\begin{enumerate}
-\item Модель без обогащения \texttt{V0\_base} теряет на уровне \texttt{Heavy} 19,34~п.п. (\texttt{F1-macro} падает с $0,9890$ до $0,7956$), поскольку жёстко опирается на точное написание n-грамм атак.
-\item При равном объёме добавки всего 110 примеров заметно повышают устойчивость: ручное обогащение \texttt{V1\_manual} сокращает падение до $-16,77$~п.п. (+2,57~п.п. к \texttt{V0}), а 110 ЛЛМ-примеров \texttt{V2\_synth\_eq} --- до $-12,75$~п.п. (\texttt{F1-macro} на \texttt{Heavy} $= 0,8606$, на 3,93~п.п. выше, чем у \texttt{V1\_manual}). Это объясняется более широким перефразированием типовых формулировок в ЛЛМ-выборке.
-\item Максимальную стойкость к шуму демонстрирует полный комбинированный набор \texttt{V5\_full}: на уровне \texttt{Heavy} он удерживает $\text{F1-macro} = 0,8983$ (деградация всего $-8,99$~п.п., что более чем в два раза меньше потерь базовой модели). По всей видимости, комбинация 110 реальных атак, 110 ЛЛМ-запросов и 16\,020 мягких NLP-модификаций заставляет классификатор распределять веса между большим числом символьных 3-грамм и устойчивых лексических признаков.
-\end{enumerate}
-
-\placeholder{Добавить таблицу и график устойчивости модели TurnBench к акустическому шуму (\texttt{clean}, \texttt{SNR 20 дБ}, \texttt{SNR 10 дБ}, \texttt{SNR 5 дБ}).}
-
-\subsection{Анализ вычислительных затрат}
-
-Измерение wall-clock длительности обучения (включая извлечение признаков на фолде и 10 эпох обучения) и пикового потребления резидентной памяти процесса (RSS) сведено в таблицу~\ref{tab:spml_compute} и показано на рисунке~\ref{fig:spml_compute}.
+В \textbf{TurnBench} при шуме SNR 5~дБ база падает с 0,324 до 0,185 ($-0,139$, почти случайный уровень 0,17). Добавление реальных или синтетических записей без шума почти не помогает (0,190--0,198). А вот 6-й вариант (с онлайн-шумом и SpecAugment) теряет вдвое меньше ($-0,064$, с 0,286 до \textbf{0,222}) и обходит базу уже при SNR 20~дБ (на 5~дБ $+0,037$, лучше в 4/5 фолдах).
 
 \begin{table}[H]
 \centering
-\caption{Вычислительные затраты на обучение одного фолда модели \texttt{PromptMLP} (SPML)}
-\label{tab:spml_compute}
+\caption{Устойчивость CRNN на TurnBench (\texttt{PR-AUC}) к белому шуму}
+\label{tab:turnbench_noise}
 {\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X cccccc@{}}
 \toprule
-Вариант & \stackcell[r]{Ср. число\\строк} & \stackcell[r]{Время/\\фолд, с} & \stackcell[r]{Пик RSS,\\МБ} & \stackcell[r]{Матрица\\призн., МБ} \\
+Вариант & Чистый & 30~дБ & 20~дБ & 10~дБ & 5~дБ & $\Delta_{5\text{ дБ}}$ \\
 \midrule
-\texttt{V0\_base} & 12\,809 & 33,11 $\pm$ 0,83 & 689,9 & 53,79 \\
-\texttt{V1\_manual} & 12\,919 & 32,51 $\pm$ 0,61 & 691,5 & 53,98 \\
-\texttt{V2\_synth\_eq} & 12\,919 & 33,57 $\pm$ 1,74 & 681,2 & 53,97 \\
-\texttt{V3\_joint\_eq} & 13\,029 & 33,11 $\pm$ 1,29 & 687,2 & 54,16 \\
-\texttt{V4\_synth\_full} & 25\,735 & 71,46 $\pm$ 13,64 & 739,6 & 105,35 \\
-\texttt{V5\_full} & 25\,845 & 89,05 $\pm$ 2,13 & 747,4 & 105,54 \\
+база & \textbf{0,324} & \textbf{0,295} & 0,249 & 0,201 & 0,185 & $-0,139$ \\
+база + реальные & \textbf{0,324} & 0,288 & 0,239 & 0,207 & 0,198 & $-0,126$ \\
+база + часть синтетики & 0,315 & 0,292 & 0,246 & 0,207 & 0,197 & $-0,118$ \\
+база + синтетика & 0,312 & 0,288 & 0,251 & 0,208 & 0,190 & $-0,122$ \\
+все данные & 0,315 & 0,290 & 0,247 & 0,207 & 0,192 & $-0,123$ \\
+все данные, очистка и иск. & 0,286 & 0,275 & \textbf{0,255} & \textbf{0,234} & \textbf{0,222} & \textbf{$-0,064$} \\
 \bottomrule
 \end{tabularx}
 }
@@ -153,11 +169,38 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/spml/exp_compute_costs.png}
-\caption{Среднее время обучения одного фолда и пиковое потребление RSS памяти (SPML)}
-\label{fig:spml_compute}
+\includegraphics[width=0.90\textwidth]{figures/turns/exp_noise_robustness.png}
+\caption{Зависимость \texttt{PR-AUC} от уровня шума SNR (TurnBench, CRNN)}
+\label{fig:tb_noise}
 \end{figure}
 
-У вариантов равного объёма (\texttt{V1\_manual}, \texttt{V2\_synth\_eq}, \texttt{V3\_joint\_eq}) накладные расходы практически нулевые: время обучения остаётся на уровне 32,5--33,6~с/фолд, а пик памяти --- 681--692~МБ (размер CSR-матрицы $\approx 54$~МБ). Удвоение выборки за счёт $\ge 100\,\%$ синтетики (\texttt{V4\_synth\_full}, \texttt{V5\_full}) увеличивает время обучения в 2,16--2,69 раза (до 71,5--89,1~с/фолд) и размер разреженной матрицы признаков до 105,5~МБ при росте пиковой RSS на $\approx 58$~МБ. Таким образом, для сценариев с жёстким лимитом ресурсов оптимально совместное компактное обогащение \texttt{V3\_joint\_eq}, а при приоритете шумоустойчивости оправдан переход к \texttt{V5\_full}.
+\subsection{Затраты времени и памяти}
 
-\placeholder{Добавить таблицу и график вычислительных затрат (время обучения и память RAM/VRAM) для шести вариантов экспериментов TurnBench.}
+Компактные добавки (+110 текстов или +382 аудиоточки) почти бесплатны по ресурсам (таблица~\ref{tab:compute_both}, рисунок~\ref{fig:spml_compute}). Удвоение выборки полной синтетикой замедляет обучение SPML в 2,2--2,7 раза (с 33,1 до 71,5--89,1~с/фолд, RSS +58~МБ) и TurnBench в 1,6--2,0 раза (с 45,3 до 73,8--90,6~с, VRAM 3,57 $\rightarrow$ 5,13~ГБ, инференс остаётся 0,11--0,13~мс/точку). Зато предобученный \texttt{Whisper tiny} учится в 4,4 раза дольше (199,7~с) и работает на инференсе в \textbf{15 раз медленнее} (1,64 против 0,11~мс/точку) — за прирост качества приходится платить задержкой.
+
+\begin{table}[H]
+\centering
+\caption{Время обучения и память (SPML — CPU, 1 фолд; TurnBench — RTX 3080~Ti, 1 запуск)}
+\label{tab:compute_both}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrr@{}}
+\toprule
+Конфигурация & Время, с & Память, МБ & Доп. инфо \\
+\midrule
+SPML \texttt{V0\_base}--\texttt{V3\_joint\_eq} & 32,5--33,6 & 681--692 (RSS) & CSR $\approx 54$~МБ \\
+SPML \texttt{V4\_synth\_full} / \texttt{V5\_full} & 71,5 / 89,1 & 739,6 / 747,4 (RSS) & CSR 105,5~МБ \\
+\midrule
+TurnBench база / +реал. / +часть синт. & 45,3 / 49,0 / 48,5 & 3\,568--3\,617 (VRAM) & инф. 0,11~мс/т. \\
+TurnBench +синт. / все / все+иск. & 73,8 / 90,6 / 75,0 & 5\,068--5\,128 (VRAM) & инф. 0,11--0,13~мс/т. \\
+TurnBench \textit{Whisper tiny} (контроль) & 199,7 & 2\,974 (VRAM) & инф. 1,64~мс/т. \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/spml/exp_compute_costs.png}
+\caption{Среднее время обучения фолда и пиковое потребление RSS (SPML)}
+\label{fig:spml_compute}
+\end{figure}

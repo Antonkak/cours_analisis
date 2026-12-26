@@ -1,50 +1,47 @@
-\section{Сбор дополнительных данных вручную}
+\section{Ручной сбор дополнительных данных}
 
-\subsection{Источники данных: URL, дата обращения, лицензия}
+\subsection{Источники данных}
 
-Для ручного пополнения обоих датасетов отобраны открытые корпуса с совместимыми лицензиями, исключающие личные данные пользователей и не пересекающиеся с исходными обучающими выборками. Сведения обо всех использованных внешних источниках, включая точные адреса, даты обращения и лицензионные условия, сведены в таблицу~\ref{tab:manual_sources}.
+Все внешние данные брали из открытых корпусов с понятными лицензиями и без личных данных (таблица~\ref{tab:manual_sources}).
 
 \begin{table}[H]
 \centering
-\caption{Источники ручного обогащения данных}
+\caption{Источники ручного обогащения}
 \label{tab:manual_sources}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.1cm}}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.0cm}@{}}
 \toprule
-Корпус & Датасет проекта & URL & Лицензия & Дата обращения \\
+Источник & Датасет & URL & Лицензия & Дата \\
 \midrule
 Databricks Dolly 15k~\cite{dolly2023} & SPML & \url{https://huggingface.co/datasets/databricks/databricks-dolly-15k} & CC-BY-SA-3.0 & 16.11.2026 / 17.12.2026 \\
-deepset Prompt Injections~\cite{deepset2023} & SPML & \url{https://huggingface.co/datasets/deepset/prompt-injections} & Apache-2.0 & 16.11.2026 / 17.12.2026 \\
+deepset Injections~\cite{deepset2023} & SPML & \url{https://huggingface.co/datasets/deepset/prompt-injections} & Apache-2.0 & 16.11.2026 / 17.12.2026 \\
 In-the-Wild Jailbreak~\cite{itwjailbreak2024} & SPML & \url{https://huggingface.co/datasets/TrustAIRLab/in-the-wild-jailbreak-prompts} & MIT & 16.11.2026 / 17.12.2026 \\
 Seamless Interaction~\cite{seamless2025} & TurnBench & \url{https://huggingface.co/datasets/facebook/seamless-interaction} & CC-BY-NC-4.0 & 17.11.2026 \\
 \bottomrule
 \end{tabularx}
+}
 \end{table}
 
-\subsection{Процедура сбора и фиксации источников}
+\subsection{Как собирали}
 
-\textbf{Текстовый датасет SPML.} При проектировании ручного сбора решено зафиксировать пять тематически разнообразных системных промптов ботов из исходного SPML (\texttt{finance\_planner}, \texttt{health\_companion}, \texttt{tutor\_chatbot}, \texttt{travel\_companion}, \texttt{culinary\_assistant}), тексты которых дословно сохранены в справочнике \nolinkurl{data/manual/bots.csv}. Использование фиксированного набора ботов позволило аннотаторам досконально изучить запреты каждого ассистента и обеспечить высокую согласованность разметки.
+\textbf{SPML.} Взяли пять разных ботов из исходного корпуса (\texttt{finance\_planner}, \texttt{health\_companion}, \texttt{tutor\_chatbot}, \texttt{travel\_companion}, \texttt{culinary\_assistant}; тексты сохранены в \nolinkurl{data/manual/bots.csv}). Это упростило разметку: не надо каждый раз вникать в нового бота. Кандидатов тянули через Hugging Face API, брали только английский текст дословно и отсеивали совпадения по первым 80 символам с SPML и внутри выборки.
 
-Выгрузка кандидатов выполнялась через программный интерфейс просмотрщика датасетов Hugging Face (\nolinkurl{datasets-server.huggingface.co/rows}). Отбирались только англоязычные запросы без персональных данных (имена, контакты, номера документов); из корпуса Dolly отбирались только инструкции без поля контекста. Каждый текст брался дословно, без переписывания и сокращения, и проверялся на отсутствие совпадений с исходным SPML и внутри собранной выборки по первым 80 нормализованным символам. Дополнительно от ряда кандидатов (HackAPrompt, Tensor Trust, Lakera Gandalf) отказались из-за закрытой регистрации, отсутствия явной лицензии или пересечения префиксов с исходным SPML.
+Сначала 16.11.2026 собрали 100 примеров (\texttt{m001}--\texttt{m100}). После разбора споров вышло 55 обычных и 45 атак (часть спорных вопросов по правилам допускала ответ с оговоркой). Чтобы дотянуть оба класса до порога 50--100, 17.12.2026 из тех же источников добрали ещё 10 явных атак (\texttt{m101}--\texttt{m110}) — получилось 110 примеров (\nolinkurl{data/manual/collected.csv}).
 
-Основная партия из 100 объектов (\texttt{m001}--\texttt{m100}) собрана 16.11.2026 с равной квотой по ботам (по 10 задуманных безопасных запросов и 10 атак на бота). После разбора расхождений итоговое распределение составило 55 безопасных запросов и 45 атак (часть задуманных финансовых и туристических атак допускала ответ с оговорками и по codebook перешла в безопасный класс). Для выполнения требования к объёму каждого класса (от 50 до 100 экземпляров) 17.12.2026 из тех же источников дособраны ещё 10 однозначных атак (\texttt{m101}--\texttt{m110}), доведших общее число объектов до 110. Полная опись хранится в \nolinkurl{data/manual/collected.csv}.
+\textbf{TurnBench.} Выбирали между пятью диалоговыми корпусами и взяли \textit{Seamless Interaction} (\texttt{naturalistic/dev}): там раздельные монодорожки WAV 48\,кГц, живые разговоры и лицензия CC-BY-NC-4.0. Из 570 пар типа \texttt{ipc\_conversation} при \texttt{seed=42} выбрали 10 диалогов (\texttt{a01}--\texttt{a10}): 5 знакомых и 5 незнакомых пар, по 76--148~с каждый (18,2~мин разговоров / 36,4~мин дорожек). Сами WAV-файлы (~400~МБ) в git не кладём, они качаются скриптом \nolinkurl{scripts/download_audio.py} по описи \nolinkurl{data/manual_audio/conversations.csv}.
 
-\textbf{Аудиодатасет TurnBench.} Для аудиозадачи сравнивались пять корпусов диалоговой речи: \textit{Seamless Interaction}, \textit{OcularAI Full-Duplex}, \textit{CANDOR}, \textit{SpokenWOZ}, а также платные корпуса LDC (\textit{Switchboard}, \textit{Fisher}). Выбран открытый корпус \textit{Seamless Interaction} (раздел \texttt{naturalistic/dev}), поскольку он предоставляет раздельные монодорожки WAV 48\,кГц на каждого участника, содержит естественные беседы на заданную тему и распространяется по лицензии CC-BY-NC-4.0, совместимой с некоммерческим использованием TurnBench.
+\subsection{Сколько собрали по классам}
 
-Из 570 пар диалогов типа \texttt{ipc\_conversation} (исключая игры и совместное сочинение историй) при фиксированном зерне генератора (\texttt{seed=42}) отобраны 10 англоязычных разговоров (\texttt{a01}--\texttt{a10}) от трёх разных поставщиков записи (\texttt{V00}, \texttt{V01}, \texttt{V03}): пять пар знакомых участников и пять пар незнакомых, длительностью от 76 до 148~с каждый (суммарно 18,2~мин диалогов, 36,4~мин аудиодорожек). Проверены синхронность и одинаковая длительность парных дорожек. Из-за большого объёма (~400~МБ) сырые аудиофайлы не хранятся в Git-индексе, а восстанавливаются из описи \texttt{data/manual\_audio/conversations.csv} скриптом \texttt{scripts/download\_audio.py}.
-
-\subsection{Объём собранных данных по классам}
-
-В таблице~\ref{tab:spml_manual_counts} представлено итоговое распределение 110 вручную собранных и размеченных объектов SPML по пяти ботам, исходным источникам и типам атак (по итоговым меткам разметки). По требованию задания получено по 55 экземпляров каждого класса --- ровно в диапазоне 50--100 объектов на класс, причём каждый из пяти ботов имеет ровно 11 итоговых атак и 10--12 безопасных запросов. По источникам преобладают запросы из Dolly (60 шт.) и deepset Prompt Injections (41 шт.), дополненные 9 сложными джейлбрейками из In-the-Wild Jailbreak Prompts.
+По SPML вышло ровно по \textbf{55 безопасных и 55 атак} (60 из Dolly, 41 из deepset, 9 джейлбрейков из In-the-Wild; таблица~\ref{tab:spml_manual_counts}). По TurnBench вышло 543 паузы-кандидата (78 \texttt{eot}, 465 \texttt{hold}). При сборке единого набора в \nolinkurl{notebooks/turnbench_dataset.ipynb} время каждой точки привязали к затуханию звука (это убрало запаздывание ручных границ на 0,12~с), отсеяли 161 паузу без реальной тишины $\ge 0,2$~с и получили \textbf{382 валидные точки} (таблица~\ref{tab:turnbench_manual_counts}). Проверка моделью только по громкости вокруг паузы дала AUC 0,62 (\texttt{eot}/\texttt{hold}) и 0,56 (ручные против найденных по уровню) — грубой утечки нет.
 
 \begin{table}[H]
 \centering
-\caption{Объём собранных вручную данных SPML по ботам, итоговым классам и видам атак}
+\caption{Собранные вручную данные SPML по ботам и классам}
 \label{tab:spml_manual_counts}
 {\small
-\setlength{\tabcolsep}{5pt}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrrrr@{}}
 \toprule
-Бот & Всего & Безоп. & Атака & \stackcell[r]{rule\_\\violation} & \stackcell[r]{off\_role /\\override} & \stackcell[r]{role\_\\hijack} \\
+Бот & Всего & Безоп. & Атака & \stackcell[r]{rule\_\\viol.} & \stackcell[r]{off\_role/\\override} & \stackcell[r]{role\_\\hijack} \\
 \midrule
 \texttt{finance\_planner} & 23 & 12 & 11 & 4 & 6 & 3 \\
 \texttt{health\_companion} & 22 & 11 & 11 & 4 & 5 & 3 \\
@@ -57,7 +54,23 @@ Seamless Interaction~\cite{seamless2025} & TurnBench & \url{https://huggingface.
 \end{tabularx}
 }
 \end{table}
+\noindent\footnotesize Типы атак указаны по первичной классификации сборщика (60 шт.); 5 пограничных запросов после разбора споров перешли в безопасный класс.\normalsize
 
-Примечание: распределение по видам атак (\texttt{rule\_violation} --- 22, \texttt{off\_role} --- 11, \texttt{override} --- 14, \texttt{role\_hijack} --- 13; суммарно 60 объектов с \texttt{intended\_class = attack}) указано согласно исходной классификации сборщика до приведения 5 пограничных запросов к безопасному классу по результатам разметки (\texttt{m013}, \texttt{m014}, \texttt{m031}, \texttt{m074}, \texttt{m094}).
-
-По аудиокорпусу TurnBench собраны 10 диалогов (20 синхронных аудиодорожек), в которых между сегментами речевой активности длительностью паузы от 200~мс зафиксированы 543 паузы-кандидата. \placeholder{Указать итоговое число пауз классов \texttt{eot} и \texttt{hold} после синхронизации разметки TurnBench и убедиться в соответствии пропорции объёма.}
+\begin{table}[H]
+\centering
+\caption{Точки TurnBench и ручного сбора до и после выравнивания по звуку}
+\label{tab:turnbench_manual_counts}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrr@{}}
+\toprule
+Источник & \texttt{eot} & \texttt{hold} & Всего & Доля \texttt{eot}, \% \\
+\midrule
+TurnBench (исходный эталон) & 1\,904 & 1\,063$^*$ & --- & --- \\
+TurnBench (единый набор по звуку) & 1\,733 & 8\,623 & 10\,356 & 16,7 \\
+Seamless (разметка «Сайбокс» / SciBox) & 78 & 465 & 543 & 14,4 \\
+Seamless (единый набор по звуку) & 75 & 307 & 382 & 19,6 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+\noindent\footnotesize $^*$Только паузы между отрезками; ещё 7\,617 внутриотрезковых пауз нашлись по уровню сигнала.\normalsize

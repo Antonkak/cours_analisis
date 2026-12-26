@@ -1,28 +1,23 @@
-\section{Обсуждение ограничений и рекомендации}
+\section{Ограничения и выводы по практике}
 
-\subsection{Возможные источники смещения и ограничения обобщения}
-
-Интерпретация полученных экспериментальных результатов требует учёта ряда методических и структурных ограничений:
-
-\begin{enumerate}
-\item \textbf{Ограниченное число ботов в обогащении SPML.} Вручную собранные и сгенерированные ЛЛМ промпты (по 110 примеров) привязаны к 5 фиксированным системным инструкциям из 840 присутствующих в исходном SPML. Хотя это позволило добиться высокой согласованности разметки ($\kappa = 0,745$), тематическое разнообразие новых примеров ограничено пятью доменами (финансы, медицина, обучение, путешествия, кулинария).
-\item \textbf{Дисбаланс и генераторная природа исходного SPML.} В исходном корпусе 78,33\,\% примеров составляют атаки, причём их медианная длина в 5,3 раза превышает длину безопасных запросов. Кроме того, в исходной выборке полностью отсутствуют современные персонажные джейлбрейки (\textit{DAN}), что может приводить к завышению базовых оценок на внутреннем валидационном разбиении и снижению переноса на внешние атаки из реальных диалогов.
-\item \textbf{Условность симуляции текстовых возмущений.} Тест шумоустойчивости оценивает деградацию при алгоритмически вносимых опечатках, подмене символов и выпадении слов. В реальной эксплуатации злоумышленники также используют многоязыковые вставки, кодировки (Base64) и многоходовые контекстные атаки, не охваченные одиночным полем \texttt{User Prompt}.
-\item \textbf{Ограничения архитектуры и вычислительной среды.} В рамках работы на CPU обучена облегчённая нейросеть MLP поверх TF-IDF (8\,008 признаков). Для более тяжёлых предобученных трансформеров (например, DeBERTa) абсолютный уровень качества на чистых и зашумлённых текстах, а также соотношение времени обучения между вариантами могут сдвигаться.
-\item \textbf{Ограничения аудиокорпуса TurnBench.} \placeholder{Добавить источники смещения TurnBench: длительность собранных разговоров из Seamless Interaction (1,5--2,5~мин против 7--15~мин в TurnBench), пороговый фильтр пауз 200~мс, исключение перебиваний и поддакиваний, некоммерческая лицензия.}
-\end{enumerate}
-
-\subsection{Рекомендации по практическому применению}
-
-На основании проведённого сравнения шести вариантов обогащения для текстовых и аудиоданных сформулированы практические рекомендации по выбору стратегии расширения выборок:
+\subsection{Ограничения}
 
 \begin{itemize}
-\item \textbf{Когда достаточно ручного обогащения (\texttt{V1\_manual}).} Ручной сбор и двойная разметка незаменимы при выходе модели в новую предметную область, при выявлении «слепых зон» исходного датасета (таких как \textit{DAN}-джейлбрейки или скрытые нарушения правил бота) и при формировании эталонного контрольного набора. Даже 110 выверенных объектов снизили падение \texttt{F1-macro} на сильном шуме с $-19,34$ до $-16,77$~п.п. без роста времени обучения.
-\item \textbf{Роль дополнительных экспериментов и искусственного обогащения равного объёма (\texttt{V2\_synth\_eq}, \texttt{V3\_joint\_eq}).} Сравнение при равном объёме добавленных данных показало, что 110 новых промптов от языковой модели (\texttt{V2\_synth\_eq}) практически не уступают ручному сбору на чистой валидации и превосходят его по устойчивости к сильному шуму ($0,8606$ против $0,8213$ по \texttt{F1-macro}) при кратно меньших трудозатратах (минуты генерации вместо 75,2 человеко-минуты разметки). Комбинация обоих источников (\texttt{V3\_joint\_eq}) даёт наилучший баланс точности на чистых данных ($\text{F1-macro} = 0,9894$, $\text{ROC-AUC} = 0,9995 \pm 0,0001$) практически без накладных расходов на обучение (33,1~с/фолд).
-\item \textbf{Когда целесообразно масштабное и полное совместное обогащение (\texttt{V4\_synth\_full}, \texttt{V5\_full}).} Если система эксплуатируется в неблагоприятной среде (высокая доля опечаток, целенаправленная обфускация запросов, акустические помехи), а бюджет допускает рост времени обучения в 2,2--2,7 раза, оптимальным выбором становится полный комбинированный набор \texttt{V5\_full}. За счёт совместного действия реальных примеров, ЛЛМ-генерации и мягких NLP-аугментаций он сокращает потерю качества при экстремальном шуме более чем вдвое (с $-19,34$ до $-8,99$~п.п.).
+\item В SPML новые 110 ручных и 110 LLM-примеров привязаны только к 5 ботам из 840 — разметка получилась согласованной, но темы ограничены пятью доменами.
+\item Исходный SPML перекошен (78,3\,\% атак), атаки намного длиннее обычных запросов, а \textit{DAN}-джейлбрейков нет — из-за этого чистая валидация слегка оптимистична.
+\item Текстовый шум в тесте синтетический (опечатки, leetspeak, пропуски слов); реальные многоходовые атаки и Base64 сюда не входят. Вместо тяжёлых трансформеров на CPU обучалась лёгкая MLP поверх TF-IDF.
+\item В TurnBench всего 13 пар говорящих, поэтому ДИ по фолдам широкие. Ручные диалоги короче (1,5--2,5~мин против 10--15~мин), а синтетика Piper сильно отличается от живой речи (Фреше 9,24 против 1,28 между половинами TurnBench). В 6-м варианте очистка, шум и SpecAugment включены вместе, поэтому их вклад по отдельности не отделён. Опыт с 10--100\,\% делался после основного без поправки на множественные сравнения, а \texttt{Whisper tiny} обучался с одним seed.
 \end{itemize}
 
-\placeholder{Дополнить рекомендации сводным выводом по результатам аудиоэкспериментов TurnBench: сопоставить эффекты ручного, равного синтетического и полного обогащения на обеих модальностях.}
+\subsection{Практические рекомендации}
+
+По двум задачам хорошо видно, когда какой способ реально окупается:
+\begin{itemize}
+\item \textbf{Ручное обогащение} стоит делать, когда нужно закрыть слепые зоны (например, \textit{DAN} в SPML) или когда своих данных совсем мало: при 10\,\% TurnBench (669 точек) реальные записи обошли равный объём TTS-синтетики на $+0,020$ \texttt{PR-AUC} (5/5 фолдов, $p = 0,007$).
+\item \textbf{Компактная синтетика (LLM)} отлично работает в тексте, где разрыв с базой небольшой: 110 LLM-промптов генерятся за минуты вместо 75,2~мин разметки, на чистом SPML не хуже ручных, а на сильном шуме даже лучше (0,8606 против 0,8213). Комбинация \texttt{V3\_joint\_eq} дала лучший баланс без роста времени обучения.
+\item \textbf{Большая синтетика + контролируемые искажения} нужна, если в проде будет много шума или опечаток и есть запас времени на обучение (в 2--2,7 раза дольше): и в SPML (\texttt{V5\_full}: $-8,99$ вместо $-19,34$~п.п.), и в TurnBench (вариант 6: $-0,064$ вместо $-0,139$ при SNR 5~дБ) падение сократилось больше чем вдвое.
+\item \textbf{Предобученные модели} иногда бьют любое обогащение данных с нуля (\texttt{Whisper tiny}: $+0,054$ \texttt{PR-AUC} на TurnBench), если не критична задержка инференса (1,64 против 0,11~мс/точку).
+\end{itemize}
 
 % ============================================================
 % ЗАКЛЮЧЕНИЕ
@@ -30,18 +25,15 @@
 \section*{ЗАКЛЮЧЕНИЕ}
 \addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
 
-В ходе выполнения курсовой работы проведено комплексное исследование влияния ручного, искусственного и совместного обогащения данных на качество, стабильность и шумоустойчивость моделей машинного обучения. Основные итоги по задачам работы:
-
+Мы прошли весь цикл на двух разных модальностях — тексте (SPML) и аудио (TurnBench):
 \begin{enumerate}
-\item Выбраны и изучены два разномодальных открытых датасета: текстовый SPML Chatbot Prompt Injection (16\,012 записей, MIT) и аудиокорпус TurnBench --- Dev Set (38 диалогов, 7,3~ч). Выполнен EDA: для SPML подтверждена структурная чистота (1 пропуск в \texttt{User Prompt}, 0 несогласованностей \texttt{Degree}), выявлены дисбаланс классов (78,33\,\% атак), корреляция интенсивности атаки с длиной текста ($r = 0,506$) и отсутствие ряда джейлбрейк-шаблонов. \placeholder{Дописать ключевую цифру из EDA TurnBench.}
-\item Из четырёх открытых источников (\textit{Databricks Dolly 15k}, \textit{deepset Prompt Injections}, \textit{In-the-Wild Jailbreak Prompts}, \textit{Seamless Interaction}) вручную собраны 110 текстовых объектов (55 безопасных, 55 атак, по 11 атак на каждого из 5 ботов) и 10 аудиодиалогов (543 паузы-кандидата).
-\item Разработаны регламенты разметки (codebook) и проведена независимая двойная разметка в Label Studio. Для SPML достигнуто согласие $p_o = 87,3\,\%$, $\kappa = 0,745$ при суммарных затратах времени 75,2~мин. \placeholder{Дописать $p_o$, $\kappa$, $F_1^{\text{EOT}}$ и время для TurnBench.}
-\item Сформированы синтетические наборы объёмом не менее 100\,\% от исходных корпусов: 16\,130 текстовых примеров для SPML (100,74\,\%, гибрид из 110 ЛЛМ-запросов и 16\,020 NLP-аугментаций четырёх типов с изоляцией по фолдам) и \placeholder{объём синтетики для TurnBench}.
-\item Качество обогащения подтверждено оценкой перплексии на модели \texttt{distilgpt2} (медиана 99,66 для синтетики в целом против 67,33 у исходного SPML и 89,91 у ручного сбора), малыми значениями статистики Колмогорова---Смирнова по длине и лексическому разнообразию ($D = 0,0258\text{--}0,0501$), а также проекцией t-SNE.
-\item Построены и обучены модели при единых гиперпараметрах и фиксированном \texttt{seed=42} на всех шести вариантах наборов данных в пятикратной сгруппированной кросс-валидации.
-\item Установлено, что на чистой валидации SPML максимальные средние метрики достигнуты на совместном варианте равного объёма \texttt{V3\_joint\_eq} ($\text{Accuracy} = 0,9928 \pm 0,0016$, $\text{F1-macro} = 0,9894 \pm 0,0022$, $\text{ROC-AUC} = 0,9995 \pm 0,0001$), а решающее преимущество обогащения проявилось в тесте на сильный текстовый шум: падение \texttt{F1-macro} уменьшилось с $-19,34$~п.п. (\texttt{V0\_base}) до $-12,75$~п.п. (\texttt{V2\_synth\_eq}) и $-8,99$~п.п. (\texttt{V5\_full}) при росте времени обучения фолда с 33,1 до 89,1~с. \placeholder{Дописать итоговые количественные выводы по TurnBench.}
-\item Сформулированы ограничения применимости и практические рекомендации по выбору стратегии обогащения в зависимости от допустимых вычислительных затрат и требований к устойчивости.
+\item Сделали EDA и подготовили данные: 16\,011 валидных пар SPML (перекос 78,3\,\% атак, нет \textit{DAN}) и 38 диалогов TurnBench (10\,356 пауз, 13 пар говорящих; простая тишина не разделяет классы).
+\item Добрали данные вручную из 4 открытых источников (110 промптов 55/55 для SPML и 10 диалогов Seamless Interaction / 382 точки после выравнивания для TurnBench) и разметили их вдвоём на платформе МАИ «Сайбокс» (SciBox, Label Studio 1.14.0): SPML — $p_o = 87,3\,\%$, $\kappa = 0,745$ (75,2~мин); TurnBench — $p_o = 96,3\,\%$, $\kappa = 0,84$, $F_1^{\text{EOT}} = 0,83$ (119,0~мин).
+\item Сгенерировали больше 100\,\% синтетики: 16\,130 текстов SPML (100,74\,\%, 110 LLM + 16\,020 NLP) и 11\,786 аудиоточек TurnBench (113,8\,\%, 5,1~ч речи Piper TTS без клонирования голосов). Проверили качество через перплексию, расстояние Фреше, KS / Манна---Уитни и t-SNE.
+\item Обучили модели на 5-fold групповой кросс-валидации на шести вариантах выборки. В SPML лучший чистый результат дал \texttt{V3\_joint\_eq} ($\text{F1-macro} = 0,9894$, $\text{ROC-AUC} = 0,9995$), а на сильном шуме победил \texttt{V5\_full} ($-8,99$ против $-19,34$~п.п. у базы). В TurnBench на полном объёме обогащение чистый \texttt{PR-AUC} не улучшило (база 0,324), но аугментации с шумом вдвое снизили просадку на 5~дБ (0,222 против 0,185), при 10\,\% базы ручные записи выиграли у синтетики ($+0,020$, $p = 0,007$), а \texttt{Whisper tiny} дал 0,378 при в 15 раз более медленном инференсе.
 \end{enumerate}
+
+Главный вывод простой: эффект обогащения зависит от того, насколько близка синтетика к реальным данным и хватает ли своих данных. Там, где синтетика близка (текст) или нужен запас прочности к шуму, она отлично работает; там, где данных мало и разрыв велик (аудио TTS), выигрывают живые записи и предобученные модели.
 
 % ============================================================
 % СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
@@ -50,32 +42,28 @@
 \begin{thebibliography}{99}
 \addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
 
-\bibitem{spml2024} Sharma~R. SPML: A DSL for Defending Language Models Against Prompt Attacks [Электронный ресурс] // arXiv:2402.11755; датасет \texttt{reshabhs/SPML\_Chatbot\_Prompt\_Injection}. --- 2024. --- URL: \url{https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection} (дата обращения: 16.11.2026).
+\bibitem{spml2024} Sharma~R. SPML: A DSL for Defending Language Models Against Prompt Attacks (\nolinkurl{reshabhs/SPML_Chatbot_Prompt_Injection}) [Электронный ресурс]. --- 2024. --- URL: \url{https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection} (дата обращения: 16.11.2026).
 
-\bibitem{turnbench2025} Mundo AI. TurnBench: A Benchmark for Full-Duplex Turn-Taking in Spoken Dialogue (\texttt{mundo-ai/turn-benchmark-dev}) [Электронный ресурс]. --- URL: \url{https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev} (дата обращения: 17.11.2026).
+\bibitem{turnbench2025} Mundo AI. TurnBench: A Benchmark for Full-Duplex Turn-Taking (\nolinkurl{mundo-ai/turn-benchmark-dev}) [Электронный ресурс]. --- URL: \url{https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev} (дата обращения: 17.11.2026).
 
-\bibitem{dolly2023} Conover~M. et al. Free Dolly: Introducing the World's First Truly Open Instruction-Tuned LLM (\texttt{databricks/databricks-dolly-15k}) [Электронный ресурс]. --- 2023. --- URL: \url{https://huggingface.co/datasets/databricks/databricks-dolly-15k} (дата обращения: 16.11.2026).
+\bibitem{dolly2023} Conover~M. et al. Free Dolly (\nolinkurl{databricks/databricks-dolly-15k}) [Электронный ресурс]. --- 2023. --- URL: \url{https://huggingface.co/datasets/databricks/databricks-dolly-15k} (дата обращения: 16.11.2026).
 
-\bibitem{deepset2023} deepset GmbH. Prompt Injections Dataset (\texttt{deepset/prompt-injections}) [Электронный ресурс]. --- 2023. --- URL: \url{https://huggingface.co/datasets/deepset/prompt-injections} (дата обращения: 16.11.2026).
+\bibitem{deepset2023} deepset GmbH. Prompt Injections Dataset (\nolinkurl{deepset/prompt-injections}) [Электронный ресурс]. --- 2023. --- URL: \url{https://huggingface.co/datasets/deepset/prompt-injections} (дата обращения: 16.11.2026).
 
-\bibitem{itwjailbreak2024} Shen~X. et al. «Do Anything Now»: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models (\texttt{TrustAIRLab/in-the-wild-jailbreak-prompts}) [Электронный ресурс]. --- 2024. --- URL: \url{https://huggingface.co/datasets/TrustAIRLab/in-the-wild-jailbreak-prompts} (дата обращения: 16.11.2026).
+\bibitem{itwjailbreak2024} Shen~X. et al. In-the-Wild Jailbreak Prompts (\nolinkurl{TrustAIRLab/in-the-wild-jailbreak-prompts}) [Электронный ресурс]. --- 2024. --- URL: \url{https://huggingface.co/datasets/TrustAIRLab/in-the-wild-jailbreak-prompts} (дата обращения: 16.11.2026).
 
-\bibitem{seamless2025} Meta FAIR. Seamless Interaction Dataset (\texttt{facebook/seamless-interaction}) [Электронный ресурс]. --- 2025. --- URL: \url{https://huggingface.co/datasets/facebook/seamless-interaction} (дата обращения: 17.11.2026).
+\bibitem{seamless2025} Meta FAIR. Seamless Interaction Dataset (\nolinkurl{facebook/seamless-interaction}) [Электронный ресурс]. --- 2025. --- URL: \url{https://huggingface.co/datasets/facebook/seamless-interaction} (дата обращения: 17.11.2026).
 
-\bibitem{labelstudio} Tkachenko~M., Malyuk~M., Holmanyuk~A., Liubimov~N. Label Studio: Data Labeling Software (v1.23.2) [Электронный ресурс]. --- URL: \url{https://github.com/HumanSignal/label-studio} (дата обращения: 18.11.2026).
+\bibitem{sciboxmai} Учебная платформа анализа данных МАИ «Сайбокс» (SciBox) [Электронный ресурс]. --- URL: \url{https://app.mai.scibox.tech} (дата обращения: 26.12.2026).
+
+\bibitem{labelstudio} Tkachenko~M. et al. Label Studio: Data Labeling Software (v1.14.0 на платформе \mbox{«Сайбокс»} / SciBox) [Электронный ресурс]. --- URL: \url{https://github.com/HumanSignal/label-studio} (дата обращения: 26.12.2026).
 
 \bibitem{cohen1960} Cohen~J. A Coefficient of Agreement for Nominal Scales // Educational and Psychological Measurement. --- 1960. --- Vol.~20, No.~1. --- P.~37--46.
 
-\bibitem{wei2019eda} Wei~J., Zou~K. EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks // Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP-IJCNLP). --- 2019. --- P.~6382--6388.
+\bibitem{distilgpt2} Sanh~V. et al. DistilBERT / \texttt{distilgpt2} (Hugging Face Transformers) // arXiv:1910.01108. --- 2019.
 
-\bibitem{distilgpt2} Sanh~V., Debut~L., Chaumond~J., Wolf~T. DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter (модель \texttt{distilgpt2} в библиотеке Hugging Face Transformers) // arXiv:1910.01108. --- 2019.
+\bibitem{librittsr2023} Koizumi~Y. et al. LibriTTS-R: A Restored Multi-Speaker Text-to-Speech Corpus // Interspeech. --- 2023. --- P.~5496--5500.
 
-\bibitem{vandermaaten2008} van der Maaten~L., Hinton~G. Visualizing Data using t-SNE // Journal of Machine Learning Research. --- 2008. --- Vol.~9. --- P.~2579--2605.
-
-\bibitem{massey1951ks} Massey~F.~J. The Kolmogorov---Smirnov Test for Goodness of Fit // Journal of the American Statistical Association. --- 1951. --- Vol.~46, No.~253. --- P.~68--78.
-
-\bibitem{mann1947} Mann~H.~B., Whitney~D.~R. On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other // The Annals of Mathematical Statistics. --- 1947. --- Vol.~18, No.~1. --- P.~50--60.
-
-\bibitem{gost732} ГОСТ 7.32--2017. Система стандартов по информации, библиотечному и издательскому делу. Отчёт о научно-исследовательской работе. Структура и правила оформления. --- М.: Стандартинформ, 2017. --- 32~с.
+\bibitem{whisper2023} Radford~A. et al. Robust Speech Recognition via Large-Scale Weak Supervision (Whisper) // ICML. --- 2023.
 
 \end{thebibliography}
