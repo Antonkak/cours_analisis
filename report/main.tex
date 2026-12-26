@@ -1,0 +1,132 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Шрифты и язык ----------
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Consolas}
+  {\setmonofont{Consolas}[Scale=0.88]}
+  {\setmonofont{DejaVu Sans Mono}[Scale=0.88]}
+\usepackage[russian]{babel}
+\addto\captionsrussian{%
+  \renewcommand{\contentsname}{СОДЕРЖАНИЕ}%
+  \renewcommand{\refname}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}%
+}
+
+% ---------- Поля по ГОСТ 7.32 ----------
+\usepackage{geometry}
+\geometry{left=30mm, right=15mm, top=20mm, bottom=20mm}
+
+% ---------- Интервал, отступы ----------
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.8em}
+
+% ---------- Математика, таблицы, рисунки, ссылки ----------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage[labelsep=endash]{caption}
+\captionsetup[table]{singlelinecheck=false, justification=raggedright}
+\captionsetup[figure]{justification=centering}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+% ---------- Заголовки ----------
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\normalsize}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{1em}{}
+
+% ---------- Заполнитель и вспомогательные команды вёрстки ----------
+\newcommand{\placeholder}[1]{\textit{[#1]}}
+\newcommand{\stackcell}[2][c]{\begin{tabular}[t]{@{}#1@{}}#2\end{tabular}}
+\makeatletter
+\DeclareRobustCommand{\_}{\ifmmode\nfss@text{\textunderscore}\else\textunderscore\allowbreak\fi}
+\makeatother
+
+\begin{document}
+
+% ============================================================
+% ТИТУЛЬНЫЙ ЛИСТ
+% ============================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+Министерство науки и высшего образования Российской Федерации\\[0.3cm]
+Федеральное государственное автономное образовательное учреждение\\
+высшего образования\\[0.3cm]
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}\\[0.5cm]
+
+\placeholder{Институт № \_\_\_}\\[0.2cm]
+\placeholder{Кафедра \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_}
+
+\vspace{1cm}
+
+\vspace{1cm}
+
+\textbf{ОТЧЁТ О КУРСОВОЙ РАБОТЕ}
+
+\vspace{0.5cm}
+
+по дисциплине «Фреймворки Python для анализа данных»
+
+\vspace{0.4cm}
+
+на тему: «Сравнительный анализ влияния ручного и искусственного\\
+обогащения данных на качество и устойчивость обучения моделей\\
+машинного обучения»
+
+\vfill
+
+\begin{tabular}{p{0.55\textwidth}p{0.35\textwidth}}
+Научный руководитель: & \underline{\hspace{3cm}} \\
+ & \placeholder{должность, Ф.И.О.} \\[0.4cm]
+Исполнители: & \underline{\hspace{3cm}} \\
+\placeholder{Егор, Ф.И.О. полностью} & \placeholder{подпись} \\[0.3cm]
+ & \underline{\hspace{3cm}} \\
+\placeholder{Антон, Ф.И.О. полностью} & \placeholder{подпись} \\
+\end{tabular}
+
+\vfill
+
+Москва\\
+2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{2}
+
+% ============================================================
+% ВВОДНАЯ ЧАСТЬ, СОДЕРЖАНИЕ, ТЕРМИНЫ, СОКРАЩЕНИЯ, ВВЕДЕНИЕ
+% ============================================================
+\input{sections/00_frontmatter}
+
+% ============================================================
+% ОСНОВНАЯ ЧАСТЬ (РАЗДЕЛЫ 1–7), ЗАКЛЮЧЕНИЕ, ИСТОЧНИКИ
+% ============================================================
+\input{sections/01_datasets_eda}
+\input{sections/02_manual_collection}
+\input{sections/03_annotation}
+\input{sections/04_synthetic}
+\input{sections/05_training}
+\input{sections/06_comparison}
+\input{sections/07_discussion_conclusion}
+
+% ============================================================
+% ПРИЛОЖЕНИЯ А–Д
+% ============================================================
+\input{sections/08_appendices}
+
+\end{document}
