@@ -1,19 +1,19 @@
-object,label_1,label_4,final_label
+object,label_2,label_3,final_label
 a01_s1_p001,hold,hold,hold
 a01_s1_p002,hold,hold,hold
 a01_s1_p003,hold,hold,hold
 a01_s1_p004,hold,hold,hold
 a01_s1_p005,hold,hold,hold
 a01_s1_p006,eot,eot,eot
-a01_s1_p007,eot,hold,hold
-a01_s1_p008,eot,hold,eot
+a01_s1_p007,hold,hold,hold
+a01_s1_p008,hold,hold,hold
 a01_s1_p009,hold,hold,hold
 a01_s1_p010,hold,hold,hold
 a01_s1_p011,hold,hold,hold
 a01_s1_p012,hold,hold,hold
 a01_s1_p013,hold,hold,hold
 a01_s2_p001,hold,hold,hold
-a01_s2_p002,eot,hold,eot
+a01_s2_p002,hold,hold,hold
 a01_s2_p003,hold,hold,hold
 a01_s2_p004,hold,hold,hold
 a01_s2_p005,hold,hold,hold
@@ -79,7 +79,7 @@ a02_s1_p048,hold,hold,hold
 a02_s1_p049,hold,hold,hold
 a02_s1_p050,hold,hold,hold
 a02_s1_p051,hold,hold,hold
-a02_s1_p052,hold,eot,hold
+a02_s1_p052,hold,hold,hold
 a02_s2_p001,hold,hold,hold
 a02_s2_p002,hold,hold,hold
 a02_s2_p003,hold,hold,hold
@@ -141,8 +141,8 @@ a04_s1_p006,hold,hold,hold
 a04_s1_p007,hold,hold,hold
 a04_s1_p008,hold,hold,hold
 a04_s1_p009,hold,hold,hold
-a04_s1_p010,eot,eot,eot
-a04_s1_p011,eot,hold,eot
+a04_s1_p010,hold,hold,hold
+a04_s1_p011,hold,hold,hold
 a04_s1_p012,hold,hold,hold
 a04_s2_p001,hold,hold,hold
 a04_s2_p002,hold,hold,hold
@@ -164,7 +164,7 @@ a04_s2_p017,hold,hold,hold
 a04_s2_p018,hold,hold,hold
 a04_s2_p019,hold,hold,hold
 a04_s2_p020,hold,hold,hold
-a05_s1_p001,eot,eot,eot
+a05_s1_p001,hold,hold,hold
 a05_s1_p002,eot,hold,eot
 a05_s1_p003,hold,hold,hold
 a05_s1_p004,eot,eot,eot
@@ -190,7 +190,7 @@ a05_s2_p006,hold,hold,hold
 a05_s2_p007,hold,hold,hold
 a05_s2_p008,hold,hold,hold
 a05_s2_p009,eot,eot,eot
-a05_s2_p010,eot,hold,eot
+a05_s2_p010,eot,eot,eot
 a05_s2_p011,hold,hold,hold
 a05_s2_p012,hold,eot,eot
 a05_s2_p013,eot,eot,eot
@@ -286,7 +286,7 @@ a06_s2_p023,hold,hold,hold
 a06_s2_p024,hold,hold,hold
 a06_s2_p025,eot,eot,eot
 a06_s2_p026,hold,hold,hold
-a06_s2_p027,eot,hold,eot
+a06_s2_p027,hold,hold,hold
 a06_s2_p028,hold,hold,hold
 a06_s2_p029,eot,eot,eot
 a06_s2_p030,eot,eot,eot
@@ -339,7 +339,7 @@ a07_s1_p044,hold,hold,hold
 a07_s1_p045,hold,hold,hold
 a07_s1_p046,hold,eot,eot
 a07_s1_p047,hold,hold,hold
-a07_s1_p048,eot,eot,eot
+a07_s1_p048,eot,hold,eot
 a07_s1_p049,hold,hold,hold
 a07_s1_p050,hold,hold,hold
 a07_s1_p051,hold,hold,hold
@@ -368,7 +368,7 @@ a07_s1_p073,eot,hold,eot
 a07_s1_p074,eot,eot,eot
 a07_s2_p001,eot,hold,hold
 a07_s2_p002,eot,eot,eot
-a07_s2_p003,eot,hold,hold
+a07_s2_p003,eot,eot,eot
 a07_s2_p004,eot,eot,eot
 a07_s2_p005,eot,hold,eot
 a07_s2_p006,hold,hold,hold
@@ -395,7 +395,7 @@ a07_s2_p026,hold,hold,hold
 a08_s1_p001,hold,hold,hold
 a08_s1_p002,hold,hold,hold
 a08_s1_p003,eot,eot,eot
-a08_s1_p004,eot,hold,eot
+a08_s1_p004,hold,hold,hold
 a08_s1_p005,hold,hold,hold
 a08_s1_p006,eot,eot,eot
 a08_s1_p007,hold,hold,hold

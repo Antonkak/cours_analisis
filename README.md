@@ -26,38 +26,51 @@ data/
   manual/                     собранные промпты SPML (collected.csv, 110 шт.), боты, источники
   manual_audio/               опись собранных разговоров, источники, задачи разметки
                               (raw/ и turns_audio/ не в git, восстанавливаются по описи)
-  annotations/                выгрузки проектов Label Studio (*_labelstudio.json)
-                              и итоговые метки (*_labels.csv)
-  raw/, cache/, processed/    исходные выгрузки, кеши моделей/NLTK и обработанные parquet (не в git)
+  annotations/                выгрузки проектов Label Studio со всей разметкой (*_labelstudio.json)
+                              и итоговые метки после разбора расхождений (*_labels.csv)
+  synthetic/dialogs/          тексты синтетических разговоров (TurnBench)
+  raw/, cache/, processed/    исходные выгрузки, кеши моделей/NLTK и обработанные данные (не в git)
 scripts/
   download_audio.py           скачивание аудио собранных разговоров по описи
   make_turn_tasks.py          задачи-разговоры с предразметкой отрезков речи для Label Studio
   setup_labelstudio_spml.py   проект разметки промптов в Label Studio
-  setup_labelstudio_turns.py  проект разметки реплик в Label Studio
-  import_labelstudio.py       оба проекта с готовой разметкой в свой Label Studio
   annotation_agreement.py     согласие аннотаторов (процент совпадений, каппа Коэна) и время разметки
   fetch_spml_extra_candidates.py  выгрузка SPML и кандидатов для добора из открытых источников
+notebooks/
+  turnbench_eda.ipynb               разведочный анализ TurnBench
+  turnbench_dataset.ipynb           единый набор точек для обучения: TurnBench и собранные разговоры
+  turnbench_synthetic.ipynb         создание синтетических разговоров
+  turnbench_synthetic_quality.ipynb проверка качества синтетики
+  turnbench_enriched_eda.ipynb      анализ данных после обогащения
+  turnbench_training.ipynb          обучение на разных вариантах данных и выводы
 src/
   common/                     общие метрики, 95% ДИ по фолдам, профилировщик времени/памяти, стиль графиков
   spml/                       EDA, банк LLM-синтетики, генератор >= 100% синтетики, оценка качества, обучение V0..V5
+  turns/
+    gold.py                   эталон TurnBench: концы реплик и паузы по разметке трёх аннотаторов
+    audio.py                  чтение аудио TurnBench и признаки дорожек
+    dataset.py                точки для обучения из дорожек и разметки
+    synthetic.py              озвучка синтетических разговоров
+    training.py               сети, варианты данных и обучение
 results/
   spml/                       JSON/CSV-отчёты и 12 графиков (300 dpi) по SPML
+  turns/                      графики EDA, JSON-результаты и сводные CSV обучения TurnBench
 report/
   main.tex                    корневой файл отчёта по ГОСТ 7.32 (XeLaTeX / Overleaf)
   sections/                   модульные разделы отчёта (00–08)
-  figures/spml/               автономные копии графиков для сборки PDF
+  figures/                    автономные копии графиков для сборки PDF
 ```
 
 ## Библиотеки и инструменты
 
 - **Python:** 3.12
-- **Численные расчёты и табличные данные:** `numpy==2.2.6`, `scipy==1.18.1`, `pandas==2.2.3`, `pyarrow==24.0.0`
-- **Машинное обучение и нейросети:** `scikit-learn==1.6.1`, `torch==2.5.1`
-- **NLP, языковые модели и загрузка корпусов:** `transformers==4.57.1`, `huggingface-hub==0.36.0`, `nltk==3.10.4`
-- **Визуализация и мониторинг ресурсов:** `matplotlib==3.10.0`, `psutil==6.1.0`
+- **Численные расчёты, таблицы и аудио:** `numpy`, `scipy`, `pandas`, `pyarrow`, `soundfile`
+- **Машинное обучение и нейросети:** `scikit-learn`, `torch`
+- **NLP, языковые модели, TTS и загрузка корпусов:** `transformers`, `huggingface-hub`, `nltk`, `piper-tts`
+- **Визуализация, ноутбуки и мониторинг ресурсов:** `matplotlib`, `psutil`, `notebook` (Jupyter)
 - **Разметка данных:** `label-studio==1.23.2`
 
-Установка зависимостей:
+Установка зависимостей (зафиксированные версии для окружения SPML + дополнительные пакеты TurnBench — в `requirements.txt`; для обучения TurnBench на GPU NVIDIA см. шаг 5 ниже):
 
 ```bash
 pip install -r requirements.txt
@@ -102,9 +115,22 @@ pip install -r requirements.txt
 - **Синтетическое обогащение:** 16 130 примеров (100,74 % от исходного: 110 LLM-промптов + 16 020 NLP-аугментаций без утечки фолдов). На фолде 0 словарь train вырос с 12 669 (`V0_base`) до 14 841 слова (`V5_full`).
 - **Эффект на модели (5-fold CV):** на чистой валидации лучший баланс показал `V3_joint_eq` (`Accuracy = 0,9928 ± 0,0016`, `F1-macro = 0,9894 ± 0,0022`, `ROC-AUC = 0,9995 ± 0,0001`). На тесте с сильным текстовым шумом (`Heavy`) деградация `F1-macro` сократилась с **−19,34 п.п.** (`V0_base`) до **−12,75 п.п.** (`V2_synth_eq`, +110 LLM) и **−8,99 п.п.** (`V5_full`). Подробности — в [`docs/synthetic_spml_results.md`](docs/synthetic_spml_results.md) и [`docs/experiments_spml_results.md`](docs/experiments_spml_results.md).
 
+## Как повторить анализ TurnBench и собрать набор точек
+
+Датасет открывается после принятия условий на его странице и входа в Hugging Face (`hf auth login`).
+
+1. Открыть `notebooks/turnbench_eda.ipynb` и выполнить все ячейки. При первом запуске ноутбук скачает
+   TurnBench (4,2 ГБ) в `data/raw/turnbench/`, в git он не хранится.
+2. Скачать аудио собранных разговоров: `python scripts/download_audio.py`.
+3. Выполнить `notebooks/turnbench_dataset.ipynb`. Набор точек появится в `data/processed/turns/`.
+4. Выполнить `notebooks/turnbench_synthetic.ipynb` (озвучка синтетики, около 10 минут) и
+   `notebooks/turnbench_synthetic_quality.ipynb` (проверка её качества).
+5. Выполнить `notebooks/turnbench_training.ipynb`. Нужна видеокарта NVIDIA и PyTorch с её поддержкой, его ставить
+   до остальных библиотек: `pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132`.
+
 ## Сборка отчёта (ГОСТ 7.32)
 
-Исходники отчёта находятся в `report/`. Для сборки PDF загрузите содержимое папки `report/` в Overleaf (компилятор **XeLaTeX**) или соберите локально при установленном TeX Live:
+Исходники отчёта находятся в `report/`. Для сборки PDF загрузите содержимое папки `report/` в Overleaf (компилятор **XeLaTeX**) или соберите локально при установленном TeX Live / Tectonic:
 
 ```bash
 cd report
@@ -112,40 +138,9 @@ xelatex main.tex
 xelatex main.tex
 ```
 
-## Как открыть и поправить разметку
+## Как создать проект разметки промптов с нуля
 
-Вся разметка лежит в `data/annotations/` — это выгрузки проектов Label Studio в формате JSON.
-Чтобы открыть её у себя в Label Studio:
-
-1. Установить зависимости: `pip install -r requirements.txt`.
-2. Скачать аудио и подготовить дорожки разговоров (около 400 МБ, нужно только для проекта с репликами):
-
-   ```bash
-   python scripts/download_audio.py
-   python scripts/make_turn_tasks.py
-   ```
-
-3. Запустить Label Studio с раздачей локальных файлов из `data/manual_audio`:
-
-   ```bash
-   set LABEL_STUDIO_LOCAL_FILES_SERVING_ENABLED=true
-   set LABEL_STUDIO_LOCAL_FILES_DOCUMENT_ROOT=<путь к репозиторию>\data\manual_audio
-   label-studio start --port 8080 --enable-legacy-api-token
-   ```
-
-4. Завести в Label Studio учётные записи обоих аннотаторов (каждый регистрируется со своей почтой).
-5. Взять токен доступа (Account & Settings → Legacy Token), записать в `LS_TOKEN` и загрузить проекты:
-
-   ```bash
-   set LS_TOKEN=<токен>
-   python scripts/import_labelstudio.py --annotator 1=<почта Егора> --annotator 4=<почта Антона>
-   ```
-
-6. Поправить разметку в Label Studio — каждый под своей учётной записью.
-7. Выгрузить проект (Export → JSON), положить файл поверх `data/annotations/spml_labelstudio.json` или
-   `data/annotations/turns_labelstudio.json` и пересчитать согласие:
-
-   ```bash
-   python scripts/annotation_agreement.py data/annotations/spml_labelstudio.json
-   python scripts/annotation_agreement.py data/annotations/turns_labelstudio.json
-   ```
+Проект без разметки создаёт `scripts/setup_labelstudio_spml.py`
+(Label Studio должен быть запущен с `--enable-legacy-api-token`, токен — в `LS_TOKEN`). После разметки выгрузить
+проект в JSON и посчитать согласие: `python scripts/annotation_agreement.py data/annotations/spml_labelstudio.json`.
+Для проекта с репликами используйте `python scripts/annotation_agreement.py data/annotations/turns_labelstudio.json`.
