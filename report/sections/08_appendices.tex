@@ -44,6 +44,7 @@
 17--18.12.2026 & Анализ и подготовка дополнительных данных & Наборы для сравнения источников\\
 25--26.12.2026 & Обучение и анализ & Протоколы запусков и графики\\
 28.12.2026 & Повторный опыт на сбалансированной выборке SPML & 2\,000 исходных пар, 30 запусков\\
+29.12.2026 & Сравнение на TurnBench & Шесть опытов на пяти разбиениях\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -56,4 +57,4 @@
 
 В архиве \nolinkurl{turns.zip} находятся две таблицы и звуковые дорожки FLAC. В \nolinkurl{points.csv} объединены записи TurnBench и Seamless Interaction. В \nolinkurl{points_synthetic.csv} лежат точки Piper. Поле \texttt{audio} указывает дорожку, \texttt{speech\_end\_s} задаёт начало паузы в секундах.
 
-Подробные результаты для текста находятся в \nolinkurl{results/spml/experiments_summary.json}. Для аудио в \nolinkurl{results/turns/training/} каждому запуску соответствует отдельный файл с метриками, кривой обучения и прогнозами для проверочных точек.
+Подробные результаты для текста находятся в \nolinkurl{results/spml/experiments_summary.json}. В \nolinkurl{results/turns/sample.csv} указано, какие 3\,000 пауз мы брали в каждом разбиении. В \nolinkurl{results/turns/training_small/} лежат метрики, кривые обучения и прогнозы CRNN.

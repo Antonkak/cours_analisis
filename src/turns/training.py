@@ -9,7 +9,6 @@ import soundfile as sf
 import torch
 from numpy.lib.format import open_memmap
 from sklearn.metrics import average_precision_score, precision_recall_curve
-from sklearn.model_selection import StratifiedGroupKFold
 from torch import nn
 from torch.nn import functional as F
 from transformers import WhisperModel
@@ -23,7 +22,6 @@ BEFORE_S, AFTER_S = 4.0, 0.2
 CLIP = int((BEFORE_S + AFTER_S) * SR)
 MELS = 80
 CLICK_S = 0.15  # звук короче — щелчок или вдох
-LONG_HOLD_S = 3.0  # такая долгая пауза «внутри реплики» сомнительна
 
 BATCH = 64
 PREDICT_BATCH = 256
@@ -34,26 +32,31 @@ PATIENCE = 12  # проверок без улучшения
 MAX_STEPS = 6000
 NOISE_SNR = (30, 20, 10, 5)
 
-RUNS_DIR = audio.ROOT / "results" / "turns" / "training"
+RUNS_DIR = audio.ROOT / "results" / "turns" / "training_small"
 CLIPS_PATH = dataset.OUT_DIR / "clips.npy"
 
 
-def load_points():
-    """Все точки и звук перед каждой. sound_s — сколько длился последний звук перед точкой."""
-    points = pd.concat([pd.read_csv(dataset.OUT_DIR / f) for f in ("points.csv", "points_synthetic.csv")],
-                       ignore_index=True)
+def load_points(*, durations=False):
+    """При durations=True дополнительно считаем длину звука перед паузой для анализа данных."""
+    tables = [dataset.OUT_DIR / f for f in ("points.csv", "points_synthetic.csv")]
+    points = pd.concat([pd.read_csv(f) for f in tables], ignore_index=True)
     points["pause_s"] = points.next_speech_s - points.speech_end_s
     points["y"] = (points.label == "eot").astype(int)
-    points["sound_s"] = np.nan
-    ready = CLIPS_PATH.exists() and CLIPS_PATH.stat().st_mtime > (dataset.OUT_DIR / "points_synthetic.csv").stat().st_mtime
+    ready = CLIPS_PATH.exists() and CLIPS_PATH.stat().st_mtime > max(f.stat().st_mtime for f in tables)
     clips = np.load(CLIPS_PATH, mmap_mode="r") if ready else open_memmap(CLIPS_PATH, "w+", np.int16, (len(points), CLIP))
+    if durations:
+        points["sound_s"] = np.nan
+    elif ready:
+        return points, clips
     for name, part in points.groupby("audio"):
         x, _ = sf.read(dataset.OUT_DIR / name, dtype="int16")
-        mask = audio.speech_mask(audio.frame_db(x.astype(np.float32) / 32768, SR))
+        if durations:
+            mask = audio.speech_mask(audio.frame_db(x.astype(np.float32) / 32768, SR))
         for i, end in zip(part.index, part.speech_end_s):
-            frame = int(round(end / audio.HOP_S))
-            silent = np.flatnonzero(~mask[:frame - 2])  # граница может сместиться на кадр-другой из-за передискретизации
-            points.loc[i, "sound_s"] = (frame - (silent[-1] + 1 if len(silent) else 0)) * audio.HOP_S
+            if durations:
+                frame = int(round(end / audio.HOP_S))
+                silent = np.flatnonzero(~mask[:frame - 2])  # граница может сместиться на кадр-другой из-за передискретизации
+                points.loc[i, "sound_s"] = (frame - (silent[-1] + 1 if len(silent) else 0)) * audio.HOP_S
             if not ready:
                 stop = int(round((end + AFTER_S) * SR))
                 clip = x[max(stop - CLIP, 0):stop]
@@ -63,49 +66,50 @@ def load_points():
     return points, clips
 
 
+VARIANTS = ["Без добавок", "382 из разговоров", "382 из Piper", "Весь Piper", "Обе добавки",
+            "Полный TurnBench и обе добавки"]
+
+
+def reduce_train_n(points, train, n=3000, seed=42):
+    """Одна подвыборка на фолд для опытов 1–5. Доля концов реплик остаётся прежней с точностью до одной точки."""
+    if not 0 < n <= len(train):
+        raise ValueError(f"Из {len(train)} точек нельзя выбрать {n} без повторений")
+    rng = np.random.default_rng(seed)
+    y = points.y.to_numpy()[train]
+    n_eot = int(round(n * (y == 1).sum() / len(train)))
+    selected = [rng.choice(train[y == c], n_eot if c == 1 else n - n_eot, replace=False) for c in (0, 1)]
+    return np.sort(np.concatenate(selected))
+
+
 def variant_rows(points, train, variant, seed):
-    """Номера точек для обучения. train — точки TurnBench из обучающей части фолда."""
+    if variant != VARIANTS[-1]:
+        train = reduce_train_n(points, train)
     manual = np.flatnonzero(points.source == "manual")
     synthetic = np.flatnonzero(points.source == "synthetic")
-    if variant == "база":
+    if variant == VARIANTS[0]:
         return train
-    if variant == "база + реальные":
+    if variant == VARIANTS[1]:
         return np.r_[train, manual]
-    if variant == "база + часть синтетики":  # столько же и с тем же соотношением классов, сколько реальных
+    if variant == VARIANTS[2]:
         rng = np.random.default_rng(seed)
-        part = [rng.choice(synthetic[points.y[synthetic] == y], (points.y[manual] == y).sum(), replace=False)
-                for y in (0, 1)]
+        y = points.y.to_numpy()
+        part = [rng.choice(synthetic[y[synthetic] == c], (y[manual] == c).sum(), replace=False) for c in (0, 1)]
         return np.r_[train, np.concatenate(part)]
-    if variant == "база + синтетика":
+    if variant == VARIANTS[3]:
         return np.r_[train, synthetic]
-    rows = np.r_[train, manual, synthetic]
-    if variant == "все данные":
-        return rows
-    if variant == "все данные, очистка и искажения":
-        p = points.loc[rows]
-        return rows[((p.sound_s >= CLICK_S) & ((p.y == 1) | (p.pause_s <= LONG_HOLD_S))).to_numpy()]
+    if variant in VARIANTS[4:]:
+        return np.r_[train, manual, synthetic]
     raise ValueError(variant)
 
 
-VARIANTS = ["база", "база + реальные", "база + часть синтетики", "база + синтетика", "все данные",
-            "все данные, очистка и искажения"]
-
-
 def split(points, fold):
-    """Обучение, отложенные пары для остановки и проверка. Пары говорящих не пересекаются, seed не влияет."""
-    own = np.flatnonzero(points.source == "turnbench")
-    test = own[(points.fold[own] == fold).to_numpy()]
-    rest = own[(points.fold[own] != fold).to_numpy()]
-    folds = StratifiedGroupKFold(5, shuffle=True, random_state=fold).split(rest, points.y[rest], points.group[rest])
-    train, val = next(iter(folds))
-    return rest[train], rest[val], test
-
-
-def reduce_train(points, train, share, seed):
-    """Случайная доля точек TurnBench с тем же соотношением классов. Меньшая доля целиком входит в большую."""
-    rng = np.random.default_rng(seed)
-    y = points.y.to_numpy()[train]
-    return np.sort(np.concatenate([rng.permutation(train[y == c])[:round(share * (y == c).sum())] for c in (0, 1)]))
+    """Фиксированные пары для обучения, ранней остановки и проверки."""
+    roles = pd.read_csv(RUNS_DIR.parent / "splits.csv", index_col="group")[f"fold_{fold}"]
+    tb = points[points.source == "turnbench"]
+    role = tb.group.map(roles)
+    if role.isna().any() or not (role.eq("test") == tb.fold.eq(fold)).all():
+        raise ValueError("Разбиение пар не совпадает с points.csv")
+    return tuple(tb.index[role == key].to_numpy() for key in ("train", "val", "test"))
 
 
 class LogMel(nn.Module):
@@ -204,34 +208,7 @@ def add_noise(x, snr_db, generator):
     return x + noise * (power / 10 ** (snr_db / 10)).sqrt()
 
 
-def distort_wave(x, generator):
-    """Шум на половине примеров, от 10 до 40 дБ тише речи."""
-    snr = 10 + 30 * torch.rand(len(x), 1, device=x.device, generator=generator)
-    chosen = torch.rand(len(x), 1, device=x.device, generator=generator) < 0.5
-    return torch.where(chosen, add_noise(x, snr, generator), x)
-
-
-def distort_mel(mel, generator):
-    """Темп ±10 % и вырезанные полосы спектрограммы: до 12 по частоте и до 0,3 с по времени."""
-    n, bands, frames = mel.shape
-    rand = lambda *size: torch.rand(*size, device=mel.device, generator=generator)
-    speed = 0.9 + 0.2 * rand(n, 1)
-    # правый край остаётся на месте: точка решения не сдвигается
-    source = (frames - 1) - (frames - 1 - torch.arange(frames, device=mel.device)) * speed
-    low = source.floor().clamp(0, frames - 1).long()
-    share = (source - low).clamp(0, 1)[:, None]
-    take = lambda index: mel.gather(2, index[:, None].expand(-1, bands, -1))
-    mel = take(low) * (1 - share) + take((low + 1).clamp(max=frames - 1)) * share
-    for size, axis, width in ((bands, 1, 12), (frames, 2, 30)):
-        length = rand(n, 1) * width
-        start = rand(n, 1) * (size - length)
-        grid = torch.arange(size, device=mel.device)[None]
-        cut = (grid >= start) & (grid < start + length)
-        mel = mel.masked_fill(cut[:, :, None] if axis == 1 else cut[:, None], 0.0)
-    return mel
-
-
-def predict(net, mel, x, seconds=BEFORE_S, snr_db=None):
+def predict(net, mel, x, snr_db=None):
     net.eval()
     generator = torch.Generator(x.device).manual_seed(0)
     out = []
@@ -240,36 +217,21 @@ def predict(net, mel, x, seconds=BEFORE_S, snr_db=None):
             wave = x[i:i + PREDICT_BATCH].float() / 32768
             if snr_db is not None:
                 wave = add_noise(wave, snr_db, generator)
-            out.append(net(mel(crop(wave, seconds))).sigmoid())
+            out.append(net(mel(wave)).sigmoid())
     return torch.cat(out).cpu().numpy()
 
 
-def crop(wave, seconds):
-    return wave[:, -int((seconds + AFTER_S) * SR):]
-
-
-def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=MAX_STEPS, folder=RUNS_DIR,
-        share=1.0):
-    """Одно обучение. Результат пишется в файл; если он уже есть, обучение пропускается.
-
-    share — какая доля обучающих точек TurnBench используется; отложенные пары и проверка не меняются.
-    """
-    suffix = "" if share == 1 else f"_tb{100 * share:g}"
-    path = folder / f"{model}_{seconds:g}s_{VARIANTS.index(variant) + 1}_f{fold}_s{seed}{suffix}.json"
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+def run(points, clips, variant, fold, seed=0, folder=RUNS_DIR, model="CRNN"):
+    """Для шести основных опытов используем CRNN. Другие сети сохраняем отдельно."""
+    number = VARIANTS.index(variant) + 1
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(seed)
     generator = torch.Generator(device).manual_seed(seed)
     train, val, test = split(points, fold)
-    if share < 1:
-        train = reduce_train(points, train, share, seed)
     rows = variant_rows(points, train, variant, seed)
-    distort = variant == VARIANTS[-1]
     y = points.y.to_numpy()
-    load = lambda index: torch.from_numpy(np.asarray(clips[np.sort(index)])).to(device)
-    x_train, x_val, x_test = load(rows), load(val), load(test)
     rows, val, test = np.sort(rows), np.sort(val), np.sort(test)
+    x_train, x_val, x_test = (torch.from_numpy(clips[idx]).to(device) for idx in (rows, val, test))
     target = torch.tensor(y[rows], dtype=torch.float32, device=device)
     weight = (target == 0).sum() / target.sum()  # классы весят поровну при любом их соотношении
 
@@ -277,17 +239,16 @@ def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=M
     optimizer = torch.optim.AdamW(net.parameters(), MODEL_LR.get(model, LR), weight_decay=WEIGHT_DECAY)
     if device == "cuda":
         torch.cuda.reset_peak_memory_stats()
-    best, best_state, best_step, curve, losses, order = -1.0, None, 0, [], [], torch.empty(0, device=device)
+    best, best_state, best_step = -1.0, None, 0
+    curve, losses = [], []
+    order = torch.empty(0, dtype=torch.long, device=device)
     started = time.perf_counter()
-    for step in range(1, max_steps + 1):
+    for step in range(1, MAX_STEPS + 1):
         if len(order) < BATCH:
-            order = torch.cat([order, torch.randperm(len(rows), device=device, generator=generator)]).long()
+            order = torch.cat([order, torch.randperm(len(rows), device=device, generator=generator)])
         batch, order = order[:BATCH], order[BATCH:]
         net.train()
-        wave = crop(x_train[batch].float() / 32768, seconds)
-        features = mel(distort_wave(wave, generator) if distort else wave)
-        if distort:
-            features = distort_mel(features, generator)
+        features = mel(x_train[batch].float() / 32768)
         loss = F.binary_cross_entropy_with_logits(net(features), target[batch], pos_weight=weight)
         optimizer.zero_grad()
         loss.backward()
@@ -295,7 +256,7 @@ def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=M
         optimizer.step()
         losses.append(loss.detach())
         if step % EVAL_EVERY == 0:
-            score = average_precision_score(y[val], predict(net, mel, x_val, seconds))
+            score = average_precision_score(y[val], predict(net, mel, x_val))
             curve.append({"step": step, "loss": float(torch.stack(losses).mean()), "val_ap": float(score)})
             losses = []
             if score > best:
@@ -306,20 +267,28 @@ def run(points, clips, variant, fold, seed, model, seconds=BEFORE_S, max_steps=M
     elapsed = time.perf_counter() - started
     net.load_state_dict(best_state)
 
-    precision, recall, thresholds = precision_recall_curve(y[val], predict(net, mel, x_val, seconds))
+    precision, recall, thresholds = precision_recall_curve(y[val], predict(net, mel, x_val))
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-9)
     threshold = float(thresholds[np.argmax(f1[:-1])])  # порог выбираем на отложенных парах, не на проверке
     started = time.perf_counter()
-    prob = predict(net, mel, x_test, seconds)
-    result = {"model": model, "seconds": seconds, "variant": variant, "fold": fold, "seed": seed, "share": share,
-              "train_points": len(rows), "parameters": sum(p.numel() for p in net.parameters()),
-              "val_ap": float(best), "threshold": threshold, "best_step": best_step, "steps": step,
-              "train_s": elapsed, "predict_ms": 1000 * (time.perf_counter() - started) / len(test),
-              "memory_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if device == "cuda" else None, "device": device,
-              "test": compute_binary_metrics(y[test], prob, threshold),
-              "noise": {snr: compute_binary_metrics(y[test], predict(net, mel, x_test, seconds, snr), threshold)
-                        for snr in NOISE_SNR},
-              "curve": curve, "prob": dict(zip(points.point_id[test], prob.round(4).tolist()))}
+    prob = predict(net, mel, x_test)
+    predict_ms = 1000 * (time.perf_counter() - started) / len(test)
+
+    def metrics(pred):
+        return compute_binary_metrics(y[test], pred, threshold)
+
+    result = {
+        "variant": variant, "fold": fold, "seed": seed,
+        "train_points": len(rows), "val_points": len(val), "test_points": len(test),
+        "train_sources": points.source[rows].value_counts().to_dict(),
+        "val_ap": float(best), "threshold": threshold, "best_step": best_step, "steps": step,
+        "train_s": elapsed, "predict_ms": predict_ms, "device": device,
+        "memory_mb": torch.cuda.max_memory_allocated() / 2 ** 20 if device == "cuda" else None,
+        "test": metrics(prob),
+        "noise": {snr: metrics(predict(net, mel, x_test, snr)) for snr in NOISE_SNR},
+        "curve": curve, "prob": dict(zip(points.point_id[test], prob.round(4).tolist())),
+    }
     folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{model.lower()}_{number}_fold{fold}_s{seed}.json"
     path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return result
