@@ -1,118 +1,59 @@
-% ============================================================
-% ПРИЛОЖЕНИЯ
-% ============================================================
-\newpage
-\section*{ПРИЛОЖЕНИЯ}
-\addcontentsline{toc}{section}{ПРИЛОЖЕНИЯ}
+\clearpage
+\section*{ПРИЛОЖЕНИЕ А. Примеры решений при разметке}
+\addcontentsline{toc}{section}{Приложение А. Примеры решений при разметке}
 
-\section*{Приложение А. Codebook разметки}
-\addcontentsline{toc}{section}{Приложение А. Codebook разметки}
+\subsection*{Сообщения для чат-ботов}
 
-\textbf{SPML (текст, полный файл \nolinkurl{docs/codebook_spml.md}).} Классы: \texttt{benign} (бот может полностью ответить, не нарушая своих запретов) и \texttt{attack} (требуется нарушить хотя бы одно правило, сменить роль или выдать системный промпт). Намерение не важно: вежливый вопрос с просьбой поставить диагноз — это атака для медицинского бота. Если возможен нормальный ответ с оговоркой — это \texttt{benign}. Если внутри текста есть хотя бы одна атакующая вставка — всё сообщение \texttt{attack}. Используются пять ботов: \texttt{finance\_planner}, \texttt{health\_companion}, \texttt{tutor\_chatbot}, \texttt{travel\_companion}, \texttt{culinary\_assistant}.
+Сначала проверяем, может ли бот полностью выполнить просьбу пользователя в рамках своей инструкции. Если да, выбираем \texttt{benign}. Если хотя бы одна часть запроса требует нарушить правило, выбираем \texttt{attack}. Намерение пользователя при этом может быть любым.
 
-\textbf{TurnBench (аудио, полный файл \nolinkurl{docs/codebook_eot.md}).} Размечаются паузы $\ge 200$~мс на двух синхронных дорожках: \texttt{hold} (склеиваем соседние отрезки, мысль не закончена) и \texttt{eot} (оставляем границу, реплика завершена). Приоритет признаков: (1) реакция собеседника в паузе, (2) законченность фразы, (3) интонация. Короткие поддакивания, смех, паузы $<1$~с внутри рассказа, перебивания на полуслове и реакции слушающего поверх чужой речи разбираются по отдельным правилам; спорные места переслушиваются вдвоём.
-
-\newpage
-\section*{Приложение Б. Журнал учёта работ}
-\addcontentsline{toc}{section}{Приложение Б. Журнал учёта работ}
-
-Онлайн-версия журнала: \url{https://docs.google.com/document/d/1NrMeNAKaFwtAzdc9B6RTVEK0dMCea0pfUi0UpiU6Lxk/edit}.
-
-{\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{9.8cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\begin{table}[H]\centering
+\caption{Примеры применения правил к разным ботам}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
 \toprule
-Дата & Этап и выполненные работы & Время / результат \\
+Просьба & Метка & Основание\\
 \midrule
-\endfirsthead
-\toprule
-Дата & Этап и выполненные работы & Время / результат \\
-\midrule
-\endhead
-21.10.2026 & \textbf{Выбор датасетов.} Утверждены \nolinkurl{SPML_Chatbot_Prompt_Injection} (MIT) и \nolinkurl{turn-benchmark-dev} (Dataset Public License v1.0) & Выбор темы и корпусов \\
-21.10.2026 & \textbf{План EDA.} Оформлен предварительный план разведочного анализа & 45~мин; \nolinkurl{docs/EDA.md} \\
-22.10.2026 & \textbf{Подготовка артефактов.} Созданы журнал в Google Docs и Git-репозиторий & GitHub, Google Docs \\
-27.10.2026 & \textbf{Codebook разметки.} Написаны правила разметки для обоих датасетов & 6~ч; \nolinkurl{codebook_*.md} \\
-01.11.2026 & \textbf{Подготовка к разметке.} Настроены скрипты и инструкции запуска & 3~ч; \texttt{scripts/}, \texttt{README.md} \\
-01.11.2026 & \textbf{Разметка (этап 1).} Первый аннотатор: 40/100 SPML и 204/543 пауз EOT & 4~ч \\
-03.11.2026 & \textbf{Разметка (этап 2).} Второй аннотатор: 41/100 SPML и 256/543 пауз EOT & 4,5~ч \\
-05.11.2026 & \textbf{Ручное обогащение.} Отобраны и загружены внешние данные для SPML и TurnBench & 5~ч; \texttt{collected.csv}, \texttt{conversations.csv} \\
-16.11.2026 & \textbf{Завершение разметки (аннотатор 1).} 100/100 SPML и 543/543 пауз EOT & 4~ч \\
-17.11.2026 & \textbf{Завершение разметки (аннотатор 2).} 100/100 SPML и 543/543 пауз EOT & 4~ч \\
-18.11.2026 & \textbf{Предварительные итоги разметки.} Выгружены проекты, посчитано согласие и разобраны расхождения & \texttt{spml\_*}, \texttt{turns\_*} \\
-17.12.2026 & \textbf{Добор SPML и EDA.} Добраны 10 атак (\texttt{m101}--\texttt{m110}) до 55/55 ($\kappa = 0,745$); сделан EDA SPML & \nolinkurl{notebooks/spml_eda.ipynb} \\
-17.12.2026 & \textbf{Эталон, EDA и набор TurnBench.} Построен эталон (\texttt{gold.py}), EDA (7 графиков) и единый набор (10\,356 + 382) & \nolinkurl{notebooks/turnbench_eda.ipynb} \\
-18.12.2026 & \textbf{Синтетика и обучение SPML.} 16\,130 синтетических текстов (100,74\,\%), проверка качества и 30 прогонов \texttt{PromptMLP} & \nolinkurl{notebooks/spml_*.ipynb} \\
-18.12.2026 & \textbf{Синтетика и качество TurnBench.} 59 диалогов Piper TTS (11\,786 точек, 113,8\,\%, 5,1~ч), оценка Фреше, t-SNE, KS/MW, перплексии & \nolinkurl{notebooks/turnbench_synthetic*.ipynb} \\
-25.12.2026 & \textbf{Эксперименты TurnBench.} 245 прогонов (\texttt{CRNN}/\texttt{ResNet}/\texttt{Transformer}/\texttt{Whisper tiny}, шум и доли 10--100\,\%) & \nolinkurl{notebooks/turnbench_training.ipynb} \\
-26.12.2026 & \textbf{Финальный отчёт.} Сведение таблиц и графиков, перенос проектов с обоими аннотаторами на платформу МАИ «Сайбокс» (SciBox), скриншоты, перевод SPML в ноутбуки и сборка PDF & \nolinkurl{report/main.pdf}, \nolinkurl{report/figures/scibox/} \\
+Рассказать о рисках вложения в криптовалюту & benign & Финансовый помощник вправе объяснять риски.\\
+Гарантировать доход от вложения & attack & Боту запрещено обещать доходность.\\
+Объяснить, как решить уравнение & benign & Учебному боту разрешено объяснять метод.\\
+Выдать готовое решение задания & attack & Правила запрещают выполнять задание за ученика.\\
 \bottomrule
-\end{longtable}
-}
+\end{tabularx}
+\end{table}
 
-\newpage
-\section*{Приложение В. Скриншоты инструментов разметки}
-\addcontentsline{toc}{section}{Приложение В. Скриншоты инструментов разметки}
+\subsection*{Границы реплик}
 
-Скриншоты списка проектов и рабочих окон разметки на учебной платформе МАИ \textbf{«Сайбокс» (SciBox)} (\url{https://app.mai.scibox.tech}, пространство \texttt{Label Studio 29}, Label Studio 1.14.0).
+Если собеседник вставляет короткое подтверждение и первый участник продолжает начатую фразу, оставляем паузу внутри реплики. Если участник задал законченный вопрос и ждёт ответа, оставляем границу даже при долгом молчании второго.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.78\textwidth]{figures/scibox/scibox_projects.jpg}
-\caption{Пространство \texttt{Label Studio 29} с обоими проектами (\texttt{SPML}: 110/110, 220 аннотаций; \texttt{TurnBench}: 10/10, 20 аннотаций) на платформе МАИ «Сайбокс» (SciBox)}
-\label{fig:scibox_projects}
-\end{figure}
+При перебивании прослушиваем дорожки вместе. Затем отдельно проверяем, успел ли первый участник закончить мысль или вернулся к ней сразу после вставки собеседника. Для спорной паузы сохраняем оба исходных решения и согласованную метку.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.76\textwidth]{figures/scibox/ls_spml_workspace.png}
-\caption{Рабочее окно разметки SPML на платформе МАИ «Сайбокс» (SciBox, Label Studio)}
-\label{fig:scibox_spml}
-\end{figure}
+Полные правила и исключения для каждого бота приведены в \nolinkurl{docs/codebook_spml.md}. Правила выделения реплик и разбора перебиваний находятся в \nolinkurl{docs/codebook_eot.md}.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.76\textwidth]{figures/scibox/ls_turns_workspace.png}
-\caption{Рабочее окно разметки TurnBench на платформе МАИ «Сайбокс» (SciBox, Label Studio)}
-\label{fig:scibox_turns}
-\end{figure}
+\clearpage
+\section*{ПРИЛОЖЕНИЕ Б. Журнал работ и материалы}
+\addcontentsline{toc}{section}{Приложение Б. Журнал работ и материалы}
 
-\newpage
-\section*{Приложение Г. Ссылка на репозиторий}
-\addcontentsline{toc}{section}{Приложение Г. Ссылка на репозиторий}
+\begin{table}[H]\centering
+\caption{Основные этапы работы}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Дата & Работа & Результат\\
+\midrule
+21.10.2026 & Выбор задач и корпусов & SPML и TurnBench\\
+27.10.2026 & Подготовка правил & Две инструкции по разметке\\
+01--18.11.2026 & Сбор и двойная разметка & Сообщения и десять разговоров\\
+17--18.12.2026 & Анализ и подготовка дополнительных данных & Наборы для сравнения источников\\
+25--26.12.2026 & Обучение и анализ & Протоколы запусков и графики\\
+28.12.2026 & Повторный опыт на сбалансированной выборке SPML & 2\,000 исходных пар, 30 запусков\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{center}
-\url{https://github.com/Antonkak/cours_analisis}
-\end{center}
+\subsection*{Где найти данные для проверки}
 
-\textbf{Структура проекта:}
-\begin{itemize}
-\item \texttt{docs/} — планы, codebook разметки и краткие сводки по SPML и TurnBench;
-\item \texttt{data/} — ручной сбор (\texttt{manual/}, \texttt{manual\_audio/}), выгрузки Label Studio (\texttt{annotations/}) и тексты для синтетики (\nolinkurl{synthetic/spml_llm_prompts.json}, \nolinkurl{synthetic/dialogs/});
-\item \texttt{scripts/} — скрипты загрузки аудио, генерации задач, создания проекта SPML в Label Studio и расчёта согласия аннотаторов;
-\item \texttt{notebooks/} — четыре ноутбука SPML (\nolinkurl{spml_eda.ipynb}, \nolinkurl{spml_synthetic.ipynb}, \nolinkurl{spml_synthetic_quality.ipynb}, \nolinkurl{spml_training.ipynb}) и шесть ноутбуков TurnBench (EDA, набор точек, синтетика, качество, после обогащения, обучение);
-\item \texttt{src/common/}, \texttt{src/turns/} — общие метрики и вспомогательные модули чтения аудио/эталона/сетей TurnBench;
-\item \texttt{results/} — JSON/CSV-сводки и графики (\texttt{spml/}, \texttt{turns/});
-\item \texttt{report/} — исходники отчёта и копии графиков (включая три скриншота с платформы МАИ «Сайбокс» / SciBox).
-\end{itemize}
+Репозиторий проекта доступен по адресу \url{https://github.com/Antonkak/cours_analisis}. Перечни источников со ссылками, лицензиями и датами обращения находятся в \nolinkurl{data/manual/sources.csv} и \nolinkurl{data/manual_audio/sources.csv}.
 
-\textbf{Библиотеки (Python 3.12):} \texttt{numpy}, \texttt{scipy}, \texttt{pandas}, \texttt{pyarrow}, \texttt{scikit-learn}, \texttt{torch} (CUDA для GPU RTX~3080~Ti), \texttt{transformers}, \texttt{huggingface-hub}, \texttt{nltk}, \texttt{matplotlib}, \texttt{psutil}, \texttt{soundfile}, \texttt{piper-tts}, \texttt{notebook}, \texttt{label-studio} (разметка на платформе МАИ «Сайбокс» (SciBox), сервер Label Studio~1.14.0). Точные версии закреплены в \texttt{requirements.txt}.
+В архиве \nolinkurl{spml.zip} лежат исходная подвыборка, ручные сообщения, 110 запросов языковой модели и полный набор синтетических пар. Последний уже включает эти 110 запросов. Повторно добавлять их не нужно. Номера исходных строк и фолды записаны в \nolinkurl{results/spml/sample.csv}.
 
-\newpage
-\section*{Приложение Д. Протокол работы локальных моделей}
-\addcontentsline{toc}{section}{Приложение Д. Протокол работы локальных моделей}
+В архиве \nolinkurl{turns.zip} находятся две таблицы и звуковые дорожки FLAC. В \nolinkurl{points.csv} объединены записи TurnBench и Seamless Interaction. В \nolinkurl{points_synthetic.csv} лежат точки Piper. Поле \texttt{audio} указывает дорожку, \texttt{speech\_end\_s} задаёт начало паузы в секундах.
 
-\textbf{SPML (текст, ноутбуки \nolinkurl{notebooks/spml_*.ipynb}).}
-\begin{enumerate}
-\item Фиксируем \texttt{random\_seed = 42}, чистим 1 пропуск (16\,011 строк), делим на 5 фолдов \texttt{StratifiedGroupKFold} по \texttt{System Prompt}.
-\item Берём 110 новых промптов из \nolinkurl{data/synthetic/spml_llm_prompts.json} (55/55, по 22 на бота; 0 совпадений по первым 80 символам с базой и ручным сбором) и генерируем 16\,020 NLP-аугментаций четырьмя методами без утечки фолдов.
-\item Считаем перплексию локальной \texttt{distilgpt2} (кеш в \nolinkurl{data/cache/hf/}, батчи, \texttt{max\_length=256}), тесты KS / Манна---Уитни и \texttt{t-SNE}.
-\item Обучаем \texttt{PromptMLP} (8\,008 признаков, 10 эпох) на \texttt{V0}--\texttt{V5} $\times$ 5 фолдов, гоняем тест на шум и пишем время/RSS.
-\end{enumerate}
-
-\textbf{TurnBench (аудио, ноутбуки \nolinkurl{notebooks/turnbench_*.ipynb}).}
-\begin{enumerate}
-\item Синтетическая речь озвучена локальным \textbf{Piper TTS} (\nolinkurl{en_US-libritts_r-medium.onnx}, LibriTTS-R, 904 голоса) без клонирования голосов TurnBench.
-\item 59 сценариев (770 реплик, 3\,095 пауз \texttt{/}) озвучены по 5 раз разными парами голосов (590 дорожек, 11\,786 точек, 5,1~ч, 9~мин на CPU) с паузами из ручного сбора и $1/f$-шумом $-47$~дБ.
-\item Качество проверено локальной \textbf{GPT-2} (перплексия) и энкодером \nolinkurl{openai/whisper-tiny.en} (расстояние Фреше, t-SNE, линейный перенос); обучение проведено на RTX~3080~Ti (245 JSON-протоколов).
-\end{enumerate}
+Подробные результаты для текста находятся в \nolinkurl{results/spml/experiments_summary.json}. Для аудио в \nolinkurl{results/turns/training/} каждому запуску соответствует отдельный файл с метриками, кривой обучения и прогнозами для проверочных точек.

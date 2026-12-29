@@ -1,130 +1,56 @@
-# Ручное и искусственное обогащение данных
+# Ручное и синтетическое обогащение данных
 
-Курсовая работа по анализу данных: сравниваем, как ручное и искусственное обогащение датасетов влияет
-на качество и устойчивость обучения моделей.
+[Отчёт, PDF](report/main.pdf) · [Исходники отчёта, ZIP](https://github.com/Antonkak/cours_analisis/releases/download/coursework-2026/report-source.zip) · [Результаты SPML](results/spml/tables_summary.csv) · [Результаты TurnBench](results/turns/training/summary.csv)
 
-## Датасеты
+Проверяем, когда имеет смысл вручную собирать новые примеры и когда помогает генерация. В SPML модель распознаёт запросы, нарушающие инструкции чат-бота. В TurnBench по первым 200 мс паузы определяет, закончил ли человек говорить.
 
-| Датасет | Тип | Задача | Лицензия |
-|---|---|---|---|
-| [SPML Chatbot Prompt Injection](https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection) | текст | атака на чат-бота или нет (пара «системный промпт + сообщение пользователя») | MIT |
-| [TurnBench — Dev Set](https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev) | аудио | поиск концов реплик во времени в разговоре двух людей (детекция событий) | Dataset Public License v1.0 (некоммерческая) |
+## Данные
 
-## Структура
+| Задача | Основа эксперимента | Ручной сбор | Синтетика |
+|---|---:|---:|---:|
+| SPML | 1 000 атак и 1 000 безопасных запросов | 55 атак и 55 безопасных | 2 000 изменённых сообщений и 110 запросов LLM |
+| TurnBench | 10 356 пауз в 38 диалогах | 382 паузы в 10 разговорах | 11 786 пауз в 295 озвучках |
 
-```
-docs/
-  EDA.md                      план разведочного анализа обоих датасетов
-  enrichment.md               ручное обогащение SPML: источники, квоты, правила отбора и итоги разметки
-  enrichment_audio.md         ручное обогащение TurnBench: постановка, выбор источника, сбор, разметка
-  codebook_spml.md            правила разметки собранных промптов
-  codebook_eot.md             правила разметки реплик
-  eda_spml_results.md         результаты EDA исходного SPML
-  synthetic_spml_results.md   оценка качества синтетики и анализ до/после обогащения (SPML)
-  experiments_spml_results.md сводка 5-fold экспериментов и шумоустойчивости (SPML)
-data/
-  manual/                     собранные промпты SPML (collected.csv, 110 шт.), боты, источники
-  manual_audio/               опись собранных разговоров, источники, задачи разметки
-                              (raw/ и turns_audio/ не в git, восстанавливаются по описи)
-  annotations/                выгрузки проектов Label Studio (*_labelstudio.json)
-                              и итоговые метки после разбора расхождений (*_labels.csv)
-  synthetic/
-    spml_llm_prompts.json     банк из 110 LLM-промптов для SPML (55/55)
-    dialogs/                  тексты синтетических разговоров (TurnBench)
-  raw/, cache/, processed/    исходные выгрузки, кеши моделей/NLTK и обработанные данные (не в git)
-scripts/
-  download_audio.py           скачивание аудио собранных разговоров по описи
-  make_turn_tasks.py          задачи-разговоры с предразметкой отрезков речи для Label Studio
-  setup_labelstudio_spml.py   проект разметки промптов в Label Studio
-  annotation_agreement.py     согласие аннотаторов (процент совпадений, каппа Коэна) и время разметки
-  fetch_spml_extra_candidates.py  выгрузка SPML и кандидатов для добора из открытых источников
-notebooks/
-  spml_eda.ipynb                    разведочный анализ SPML
-  spml_synthetic.ipynb              фолды, ручной сбор и генерация синтетики SPML
-  spml_synthetic_quality.ipynb      проверка качества синтетики и анализ до/после (SPML)
-  spml_training.ipynb               обучение PromptMLP на 6 вариантах, шум и ресурсы (SPML)
-  turnbench_eda.ipynb               разведочный анализ TurnBench
-  turnbench_dataset.ipynb           единый набор точек для обучения: TurnBench и собранные разговоры
-  turnbench_synthetic.ipynb         создание синтетических разговоров
-  turnbench_synthetic_quality.ipynb проверка качества синтетики
-  turnbench_enriched_eda.ipynb      анализ данных после обогащения
-  turnbench_training.ipynb          обучение на разных вариантах данных и выводы
-src/
-  common/                     общие метрики, 95% ДИ по фолдам, профилировщик времени/памяти, стиль графиков
-  turns/
-    gold.py                   эталон TurnBench: концы реплик и паузы по разметке трёх аннотаторов
-    audio.py                  чтение аудио TurnBench и признаки дорожек
-    dataset.py                точки для обучения из дорожек и разметки
-    synthetic.py              озвучка синтетических разговоров
-    training.py               сети, варианты данных и обучение
-results/
-  spml/                       JSON/CSV-отчёты и графики по SPML
-  turns/                      графики EDA, JSON-результаты и сводные CSV обучения TurnBench
-report/
-  main.tex                    корневой файл отчёта по ГОСТ 7.32 (XeLaTeX / Tectonic)
-  sections/                   разделы отчёта (00–08)
-  figures/                    копии графиков и скриншоты платформы МАИ «Сайбокс» (SciBox)
-```
+Полный [SPML](https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection) (MIT) содержит 16 012 строк. Для анализа корпуса учитываем все строки, для обучения и проверки используем [фиксированную выборку](results/spml/sample.csv) из 2 000 строк. В ней 764 системные инструкции. Пять инструкций из ручного сбора исключены. Исходный [TurnBench Dev Set](https://huggingface.co/datasets/mundo-ai/turn-benchmark-dev) распространяется по Dataset Public License v1.0.
 
-## Библиотеки и инструменты
+В каждом из пяти разбиений проверяем модель на других ботах или парах собеседников. Новые примеры добавляем только в обучение. Копии сообщений из проверочного фолда тоже исключаем. Для сравнения при равном объёме берём по 110 сообщений или по 382 аудиоточки с одинаковыми долями классов.
 
-- **Python:** 3.12
-- **Численные расчёты, таблицы и аудио:** `numpy`, `scipy`, `pandas`, `pyarrow`, `soundfile`
-- **Машинное обучение и нейросети:** `scikit-learn`, `torch`
-- **NLP, языковые модели, TTS и загрузка корпусов:** `transformers`, `huggingface-hub`, `nltk`, `piper-tts`
-- **Визуализация, ноутбуки и мониторинг ресурсов:** `matplotlib`, `psutil`, `notebook` (Jupyter)
-- **Разметка данных:** платформа МАИ «Сайбокс» (SciBox, сервер Label Studio 1.14.0), локально `label-studio==1.23.2`
+## SciBox и Label Studio
 
-Установка зависимостей (для обучения TurnBench на GPU NVIDIA см. шаг 5 ниже):
+На страницах 8–11 отчёта показаны список проектов в SciBox и оба интерфейса Label Studio. В «SPML: атака или нет» на один запрос приходится две аннотации. В «TurnBench: реплики» одна задача охватывает обе дорожки разговора. Из 543 размеченных пауз удалось сопоставить со звуком 382.
+
+- [Правила для сообщений](docs/codebook_spml.md) и [источники текстов](data/manual/sources.csv)
+- [Правила для диалогов](docs/codebook_eot.md) и [источники аудио](data/manual_audio/sources.csv)
+- [Выгрузки и итоговые метки](data/annotations/) и [расчёт согласия](scripts/annotation_agreement.py)
+
+## Что получилось
+
+На исходном тексте базовая модель ошиблась 18 раз из 2 000, с ручной добавкой — 14 раз. При сильных искажениях F1-macro составил 0,687 без добавок, 0,793 с ручными примерами и 0,898 со 110 запросами LLM. [Протоколы 30 запусков](results/spml/experiments_summary.json) содержат метрики по фолдам и эпохам.
+
+На полном TurnBench средняя PR-AUC исходной CRNN и CRNN с ручной добавкой округляется до 0,324. При SNR 5 дБ вариант с очисткой и искажениями дал 0,222 против 0,185 у исходной модели. Устойчивое преимущество подтвердить не удалось (парный тест, p = 0,092).
+
+При [10% обучающих точек TurnBench](results/turns/training/summary_sizes.csv) реальные записи дали 0,261 против 0,241 у равного количества синтезированных пауз (p = 0,007). При сравнении с исходной CRNN без добавок получилось p = 0,055. Эти сравнения проводились без поправки на число опытов. Контрольная модель Whisper tiny дала 0,378 на полном TurnBench.
+
+## Как повторить расчёты
+
+Использовали Python 3.12 и Jupyter. Для таблиц и признаков нужны pandas, PyArrow, NumPy, SciPy и scikit-learn, для обучения — PyTorch, для обработки текстов — NLTK и Transformers. Звук читаем через SoundFile, диалоги озвучиваем в Piper. Для графиков используем Matplotlib, для замеров памяти — psutil.
+
+Из корня проекта установите зависимости и при необходимости загрузите полный SPML.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -c "from scripts.fetch_spml_extra_candidates import download_spml; download_spml()"
 ```
 
-## Воспроизведение пайплайна SPML (текст)
+Запускайте ноутбуки из каталога `notebooks/`.
 
-1. Выгрузить исходный корпус SPML в `data/raw/` (если ещё не загружен):
+1. [Анализ SPML](notebooks/spml_eda.ipynb) показывает исходный корпус и отдельно проверяет выборку по индексам.
+2. [Подготовка SPML](notebooks/spml_synthetic.ipynb) собирает четыре таблицы Parquet и архив `archives/spml.zip`. По умолчанию использует сохранённые индексы и номера фолдов. Набор из 110 запросов LLM уже входит в 2 110 строк общей синтетики.
+3. [Проверка синтетики](notebooks/spml_synthetic_quality.ipynb) и [обучение](notebooks/spml_training.ipynb) читают готовые результаты. Для полного пересчёта установите `RECOMPUTE = True` и `RETRAIN = True` соответственно. После нового отбора строк пересчитайте оба результата.
+4. Для аудио следуйте [инструкции по сбору](docs/enrichment_audio.md). Основные этапы — [подготовка точек](notebooks/turnbench_dataset.ipynb), [синтез речи](notebooks/turnbench_synthetic.ipynb), [сравнение источников](notebooks/turnbench_synthetic_quality.ipynb) и [обучение](notebooks/turnbench_training.ipynb). Реализация обработки и моделей находится в [src/turns](src/turns/).
 
-   ```bash
-   python scripts/fetch_spml_extra_candidates.py
-   ```
+Скачайте архивы [spml.zip](https://github.com/Antonkak/cours_analisis/releases/download/coursework-2026/spml.zip) и [turns.zip](https://github.com/Antonkak/cours_analisis/releases/download/coursework-2026/turns.zip) из [релиза курсовой](https://github.com/Antonkak/cours_analisis/releases/tag/coursework-2026). Распакуйте их в корень проекта для восстановления `data/processed/`. Сводные таблицы и графики находятся в `results/`.
 
-2. Открыть и выполнить по порядку ноутбуки в `notebooks/`:
-   - `notebooks/spml_eda.ipynb` — разведочный анализ исходного корпуса SPML;
-   - `notebooks/spml_synthetic.ipynb` — 5-fold разбиение (`StratifiedGroupKFold` по `System Prompt`), ручная выборка (110 шт.) и синтетика (16 130 шт. = 100,74 %: 110 LLM из `data/synthetic/spml_llm_prompts.json` + 16 020 NLP-аугментаций; для полной перегенерации поставьте `REGENERATE = True`);
-   - `notebooks/spml_synthetic_quality.ipynb` — перплексия (`distilgpt2`), тесты Колмогорова–Смирнова и Манна–Уитни, `t-SNE` и сравнение до/после;
-   - `notebooks/spml_training.ipynb` — обучение `PromptMLP` на 6 вариантах (`V0_base`..`V5_full`) × 5 фолдов, кривые обучения, шумоустойчивость и время/память (для полного переобучения поставьте `RETRAIN = True`).
+Условия использования исходных наборов и описания изменений приведены в `SOURCES.md` внутри каждого архива. Для TurnBench обязательно соблюдать Dataset Public License v1.0, включая запрет на клонирование голоса и ограничение использования некоммерческими целями.
 
-## Краткие итоги SPML
-
-- **Исходный датасет:** 16 011 валидных строк (840 ботов), перекос 21,7 % обычных / 78,3 % атак, 0 % шаблонов `DAN`.
-- **Ручное обогащение:** 110 примеров (55/55; согласие 87,3 %, κ = 0,745, 75,2 мин).
-- **Синтетика:** 16 130 примеров (100,74 %: 110 LLM + 16 020 NLP без утечки фолдов).
-- **Результаты (5-fold CV):** лучший чистый баланс у `V3_joint_eq` (`Accuracy = 0,9928 ± 0,0016`, `F1-macro = 0,9894 ± 0,0022`, `ROC-AUC = 0,9995 ± 0,0001`). На сильном шуме (`Heavy`) падение `F1-macro` сократилось с **−19,34 п.п.** (`V0_base`) до **−12,75 п.п.** (`V2_synth_eq`, +110 LLM) и **−8,99 п.п.** (`V5_full`).
-
-## Воспроизведение пайплайна TurnBench (аудио)
-
-Датасет открывается после принятия условий на его странице и входа в Hugging Face (`hf auth login`).
-
-1. Выполнить `notebooks/turnbench_eda.ipynb` (при первом запуске скачает TurnBench 4,2 ГБ в `data/raw/turnbench/`).
-2. Скачать аудио собранных разговоров: `python scripts/download_audio.py`.
-3. Выполнить `notebooks/turnbench_dataset.ipynb` — набор точек в `data/processed/turns/`.
-4. Выполнить `notebooks/turnbench_synthetic.ipynb` (~10 мин) и `notebooks/turnbench_synthetic_quality.ipynb`.
-5. Выполнить `notebooks/turnbench_training.ipynb` (нужна видеокарта NVIDIA и PyTorch с CUDA: `pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132`).
-
-## Сборка отчёта (ГОСТ 7.32)
-
-Исходники лежат в `report/`. Собирается в Overleaf (**XeLaTeX**) или локально через Tectonic / TeX Live:
-
-```bash
-cd report
-xelatex main.tex
-xelatex main.tex
-```
-
-## Разметка и расчёт согласия
-
-Проект без разметки создаёт `scripts/setup_labelstudio_spml.py`
-(нужен `LS_TOKEN`). После выгрузки JSON согласие и время считаются через:
-`python scripts/annotation_agreement.py data/annotations/spml_labelstudio.json` и
-`python scripts/annotation_agreement.py data/annotations/turns_labelstudio.json`.
+Для сборки отчёта перейдите в каталог `report/` и дважды выполните `xelatex main.tex` или один раз `tectonic main.tex`.
