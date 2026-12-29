@@ -36,7 +36,7 @@
 
 - [Правила для сообщений](docs/codebook_spml.md) и [источники текстов](data/manual/sources.csv)
 - [Правила для диалогов](docs/codebook_eot.md) и [источники аудио](data/manual_audio/sources.csv)
-- [Выгрузки и итоговые метки](data/annotations/) и [расчёт согласия](scripts/annotation_agreement.py)
+- [Выгрузки и итоговые метки](data/annotations/) и [расчёт согласия](notebooks/annotation.ipynb)
 
 ## Что получилось
 
@@ -50,19 +50,18 @@
 
 Использовали Python 3.12 и Jupyter. Для таблиц и признаков нужны pandas, PyArrow, NumPy, SciPy и scikit-learn, для обучения — PyTorch, для обработки текстов — NLTK и Transformers. Звук читаем через SoundFile, диалоги озвучиваем в Piper. Для графиков используем Matplotlib, для замеров памяти — psutil.
 
-Из корня проекта установите зависимости и при необходимости загрузите полный SPML.
+Из корня проекта установите зависимости.
 
 ```bash
 python -m pip install -r requirements.txt
-python -c "from scripts.fetch_spml_extra_candidates import download_spml; download_spml()"
 ```
 
-Запускайте ноутбуки из каталога `notebooks/`.
+Запускайте ноутбуки из каталога `notebooks/`. В [ноутбуке разметки](notebooks/annotation.ipynb) можно сверить ответы по двум выгрузкам Label Studio. Для этого хватит файлов из репозитория. Чтобы подготовить аудио с нуля, включите в нём `DOWNLOAD_AUDIO = True` перед сборкой точек.
 
-1. [Анализ SPML](notebooks/spml_eda.ipynb) показывает исходный корпус и отдельно проверяет выборку по индексам.
+1. [Анализ SPML](notebooks/spml_eda.ipynb) при первом запуске скачивает корпус с Hugging Face и проверяет выборку по индексам.
 2. [Подготовка SPML](notebooks/spml_synthetic.ipynb) собирает четыре таблицы Parquet и архив `archives/spml.zip`. По умолчанию использует сохранённые индексы и номера фолдов. Набор из 110 запросов LLM уже входит в 2 110 строк общей синтетики.
 3. [Проверка синтетики](notebooks/spml_synthetic_quality.ipynb) и [обучение](notebooks/spml_training.ipynb) читают готовые результаты. Для полного пересчёта установите `RECOMPUTE = True` и `RETRAIN = True` соответственно. После нового отбора строк пересчитайте оба результата.
-4. Для аудио следуйте [инструкции по сбору](docs/enrichment_audio.md). Основные этапы — [подготовка точек](notebooks/turnbench_dataset.ipynb), [синтез речи](notebooks/turnbench_synthetic.ipynb), [сравнение источников](notebooks/turnbench_synthetic_quality.ipynb) и [обучение](notebooks/turnbench_training.ipynb). Реализация обработки и моделей находится в [src/turns](src/turns/).
+4. Для аудио следуйте [инструкции по сбору](docs/enrichment_audio.md). Основные этапы — [подготовка точек](notebooks/turnbench_dataset.ipynb), [синтез речи](notebooks/turnbench_synthetic.ipynb), [сравнение источников](notebooks/turnbench_synthetic_quality.ipynb) и [обучение](notebooks/turnbench_training.ipynb). Общие функции для работы со звуком лежат в [src/turns](src/turns/).
 
 [Анализ после обогащения](notebooks/turnbench_enriched_eda.ipynb) показывает состав обучающей части на первом разбиении. [Ноутбук с результатами](notebooks/turnbench_training.ipynb) по умолчанию читает [30 протоколов](results/turns/training_small/) и строит таблицу и графики без аудиофайлов. Для повторного обучения распакуйте архивы курсовой в корень проекта или подготовьте данные по инструкции выше. Проверьте, что в `data/processed/turns/` лежат обе таблицы точек и папка `audio/`, и установите `RETRAIN = True` в ноутбуке TurnBench.
 

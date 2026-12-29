@@ -156,10 +156,9 @@
 ## Разметка
 
 - Правила — [codebook_spml.md](codebook_spml.md).
-- Проект в Label Studio создаёт [`scripts/setup_labelstudio_spml.py`](../scripts/setup_labelstudio_spml.py):
-  каждая задача выдаётся двум аннотаторам.
-- После разметки проект выгружается в JSON (`data/annotations/`), согласие и время считает
-  [`scripts/annotation_agreement.py`](../scripts/annotation_agreement.py).
+- В [ноутбуке разметки](../notebooks/annotation.ipynb) собраны задания и форма для Label Studio.
+  Для импорта сохраните JSON с помощью `WRITE_TEXT_TASKS = True`. В проекте задайте случайный порядок и две разметки на сообщение.
+- После разметки выгрузите проект в JSON в `data/annotations/`. В том же ноутбуке можно сравнить ответы и время работы.
 
 Итоги разметки (18.11.2026 — `m001`–`m100`, 17.12.2026 — доразметка `m101`–`m110`; аннотаторы: 1 — Егор, 4 — Антон; выгрузка
 [`data/annotations/spml_labelstudio.json`](../data/annotations/spml_labelstudio.json)):

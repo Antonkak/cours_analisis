@@ -6,9 +6,9 @@ eot — конец реплики, hold — спикер продолжит са
 
 import csv
 import json
-from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import soundfile as sf
 from scipy.io import wavfile
 from scipy.signal import resample_poly
@@ -17,6 +17,7 @@ from src.turns import audio, gold
 
 ROOT = audio.ROOT
 OUT_DIR = ROOT / "data" / "processed" / "turns"
+POINT_TABLES = [OUT_DIR / "points.csv", OUT_DIR / "points_synthetic.csv"]
 AUDIO_DIR = OUT_DIR / "audio"
 MANUAL_DIR = ROOT / "data" / "manual_audio"
 LABELS_CSV = ROOT / "data" / "annotations" / "turns_labelstudio_labels.csv"
@@ -90,3 +91,57 @@ def manual_jobs():
         for s in gold.SPEAKERS:
             yield conv, s, [(p["start"], final[p["pause_id"]]) for p in tasks[conv["conversation_id"]]
                             if p["speaker"] == str(s)]
+
+
+
+def load_points():
+    points = pd.concat([pd.read_csv(f) for f in POINT_TABLES], ignore_index=True)
+    points["pause_s"] = points.next_speech_s - points.speech_end_s
+    points["y"] = (points.label == "eot").astype(int)
+    return points
+
+
+VARIANTS = ["Без добавок", "382 из разговоров", "382 из Piper", "Весь Piper", "Обе добавки",
+            "Полный TurnBench и обе добавки"]
+
+
+def reduce_train_n(points, train, n=3000, seed=42):
+    """Одна подвыборка на фолд для опытов 1–5. Доля концов реплик остаётся прежней с точностью до одной точки."""
+    if not 0 < n <= len(train):
+        raise ValueError(f"Из {len(train)} точек нельзя выбрать {n} без повторений")
+    rng = np.random.default_rng(seed)
+    y = points.y.to_numpy()[train]
+    n_eot = int(round(n * (y == 1).sum() / len(train)))
+    selected = [rng.choice(train[y == c], n_eot if c == 1 else n - n_eot, replace=False) for c in (0, 1)]
+    return np.sort(np.concatenate(selected))
+
+
+def variant_rows(points, train, variant, seed):
+    if variant != VARIANTS[-1]:
+        train = reduce_train_n(points, train)
+    manual = np.flatnonzero(points.source == "manual")
+    synthetic = np.flatnonzero(points.source == "synthetic")
+    if variant == VARIANTS[0]:
+        return train
+    if variant == VARIANTS[1]:
+        return np.r_[train, manual]
+    if variant == VARIANTS[2]:
+        rng = np.random.default_rng(seed)
+        y = points.y.to_numpy()
+        part = [rng.choice(synthetic[y[synthetic] == c], (y[manual] == c).sum(), replace=False) for c in (0, 1)]
+        return np.r_[train, np.concatenate(part)]
+    if variant == VARIANTS[3]:
+        return np.r_[train, synthetic]
+    if variant in VARIANTS[4:]:
+        return np.r_[train, manual, synthetic]
+    raise ValueError(variant)
+
+
+def split(points, fold):
+    """Фиксированные пары для обучения, ранней остановки и проверки."""
+    roles = pd.read_csv(ROOT / "results" / "turns" / "splits.csv", index_col="group")[f"fold_{fold}"]
+    tb = points[points.source == "turnbench"]
+    role = tb.group.map(roles)
+    if role.isna().any() or not (role.eq("test") == tb.fold.eq(fold)).all():
+        raise ValueError("Разбиение пар не совпадает с points.csv")
+    return tuple(tb.index[role == key].to_numpy() for key in ("train", "val", "test"))
